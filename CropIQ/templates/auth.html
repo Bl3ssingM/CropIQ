@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CropIQ - Login / Signup</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden; 
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  body {
+    background: url("{{ url_for('static', filename='images/background.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px; 
+  }
+
+  .auth-box {
+    background: rgba(255, 255, 255, 0.7); 
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    max-width: 400px;
+    width: 100%;
+    min-width: 300px;
+    text-align: center;
+  }
+
+  .auth-box h2 {
+    margin-bottom: 20px;
+    color: #2b7a3b;
+  }
+
+  .auth-box input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1em;
+  }
+
+  .auth-box button {
+    width: 100%;
+    padding: 12px;
+    background-color: #2b7a3b;
+    color: white;
+    font-size: 1em;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .auth-box button:hover {
+    background-color: #246933;
+  }
+
+  .toggle-section {
+    margin-top: 20px;
+    font-size: 0.95em;
+  }
+
+  .toggle-section span {
+    color: #2b7a3b;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  #message {
+    margin-top: 10px;
+    color: red;
+    min-height: 20px;
+  }
+
+  @media screen and (max-width: 480px) {
+    .auth-box {
+      padding: 30px 20px;
+      min-width: unset;
+    }
+
+    .auth-box h2 {
+      font-size: 1.3em;
+    }
+
+    .auth-box input,
+    .auth-box button {
+      font-size: 1em;
+    }
+
+    .toggle-section {
+      font-size: 0.9em;
+    }
+  }
+</style>
+
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCApcHrkO2FXVBb_SXrsh7sKLCBFR70QuM",
+      authDomain: "cropiq-74c44.firebaseapp.com",
+      projectId: "cropiq-74c44",
+      storageBucket: "cropiq-74c44.firebasestorage.app",
+      messagingSenderId: "618083322191",
+      appId: "1:618083322191:web:601aa48bddd75f82cbdd3a",
+      measurementId: "G-RN374PPFTJ"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+  </script>
+</head>
+<body>
+  <div class="auth-box">
+    <h2 id="form-title">Login to CropIQ</h2>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="handleAuth()">Login</button>
+
+    <p id="message"></p>
+
+    <div class="toggle-section">
+      <span id="toggleText">Don't have an account? Sign up</span>
+    </div>
+  </div>
+
+  <script>
+    let isLogin = true;
+
+    function handleAuth() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const message = document.getElementById("message");
+
+      if (!email || !password) {
+        message.style.color = 'red';
+        message.textContent = "⚠️ Please enter both email and password.";
+        return;
+      }
+
+      if (isLogin) {
+        auth.signInWithEmailAndPassword(email, password)
+          .then(userCredential => userCredential.user.getIdToken())
+          .then(idToken => {
+            return fetch("/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ idToken })
+            });
+          })
+          .then(res => {
+            if (res.ok) {
+              message.style.color = 'green';
+              message.textContent = "🎉 Welcome back! You’ve successfully logged in.";
+              setTimeout(() => window.location.href = "/index", 1200);
+            } else {
+              throw new Error("Session creation failed. Try again.");
+            }
+          })
+          .catch(err => {
+            message.style.color = 'red';
+            if (err.code === 'auth/user-not-found') {
+              message.textContent = "⚠️ No account found with this email. Please sign up first.";
+            } else if (err.code === 'auth/wrong-password') {
+              message.textContent = "⚠️ Incorrect password. Please try again.";
+            } else if (err.code === 'auth/invalid-email') {
+              message.textContent = "⚠️ Please enter a valid email address.";
+            } else if (err.code === 'auth/invalid-credential') {
+              message.textContent = "⚠️ Login failed. Try again or sign up.";
+            } else {
+              message.textContent = "❌ " + err.message;
+            }
+          });
+      } else {
+        auth.createUserWithEmailAndPassword(email, password)
+          .then(() => {
+            message.style.color = 'green';
+            message.textContent = "🎉 Your account has been created successfully!";
+          })
+          .catch(err => {
+            message.style.color = 'red';
+            if (err.code === 'auth/email-already-in-use') {
+              message.textContent = "⚠️ This email is already registered. Try logging in instead.";
+            } else if (err.code === 'auth/weak-password') {
+              message.textContent = "⚠️ Password must be at least 6 characters.";
+            } else if (err.code === 'auth/invalid-email') {
+              message.textContent = "⚠️ Please enter a valid email address.";
+            } else {
+              message.textContent = "❌ " + err.message;
+            }
+          });
+      }
+    }
+
+    document.getElementById("toggleText").addEventListener("click", () => {
+      isLogin = !isLogin;
+      document.getElementById("form-title").textContent = isLogin
+        ? "Login to CropIQ"
+        : "Create Your CropIQ Account";
+      document.querySelector(".auth-box button").textContent = isLogin
+        ? "Login"
+        : "Sign Up";
+      document.getElementById("toggleText").textContent = isLogin
+        ? "Don't have an account? Sign up"
+        : "Already have an account? Login";
+      document.getElementById("message").textContent = "";
+    });
+  </script>
+</body>
+</html>

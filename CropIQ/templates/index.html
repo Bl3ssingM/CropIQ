@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AgriSphere - Upload Crop Image</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">🌿 CropIQ</div>
+    <div class="hamburger" onclick="toggleSidebar()">☰</div>
+
+    <nav class="desktop-nav">
+      <a href="/index">Home</a>
+      <a href="#">Diagnostics</a>
+      <a href="#">Training</a>
+      <a href="#">Dashboard</a>
+      <a href="#">Account</a>
+      <a href="/logout">Sign Out</a>
+    </nav>
+  </header>
+
+  <div id="sidebar" class="sidebar">
+    <a href="#">Home</a>
+    <a href="#">Diagnostics</a>
+    <a href="#">Training</a>
+    <a href="#">Dashboard</a>
+    <a href="#">Account</a>
+    <a href="/logout">Sign Out</a>
+  </div>
+
+  <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+
+
+  <div class="container">
+    <h2>Upload Crop Image</h2>
+
+  <div class="upload-box" id="upload-box">
+    Drag and drop an image, or
+    <span onclick="document.getElementById('fileInput').click()">Browse</span>
+    or
+    <span onclick="document.getElementById('cameraInput').click()">Capture📷</span>
+
+    <input type="file" id="fileInput" style="display:none" accept="image/*">
+
+    <input type="file" id="cameraInput" style="display:none" accept="image/*" capture="environment">
+  </div>
+
+
+    <div class="cards">
+      <div class="card">
+        <h3>🛡️ Pest & Disease Detection</h3>
+        <p>Assess crop-health and receive control strategies</p>
+      </div>
+      <div class="card">
+        <h3>🌿 Weed Management</h3>
+        <p>Identify weed species and eco-friendly control methods</p>
+      </div>
+      <div class="card">
+        <h3>🌱 Soil Monitoring</h3>
+        <p>Analyze physical properties and improve soil health</p>
+      </div>
+      <div class="card" onclick="window.location.href='/training'" style="cursor: pointer; flex: 1 1 100%">
+        <h3>📘 Training & Knowledge Hub</h3>
+        <p>Access tutorials, seasonal farming insights, and sustainable practices</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let selectedFile = null;
+
+    const fileInput = document.getElementById("fileInput");
+    const uploadBox = document.getElementById("upload-box");
+
+    fileInput.addEventListener("change", function (e) {
+      selectedFile = e.target.files[0];
+      uploadBox.innerHTML = `<strong>Selected:</strong><div class="file-name" title="${selectedFile.name}">${selectedFile.name}</div>`;
+
+    });
+
+    ["dragenter", "dragover", "dragleave", "drop"].forEach(eventName => {
+      uploadBox.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }, false);
+    });
+
+    ["dragenter", "dragover"].forEach(eventName => {
+      uploadBox.addEventListener(eventName, () => {
+        uploadBox.classList.add("dragover");
+      }, false);
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+      uploadBox.addEventListener(eventName, () => {
+        uploadBox.classList.remove("dragover");
+      }, false);
+    });
+
+
+    uploadBox.addEventListener("drop", (e) => {
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        selectedFile = files[0];
+        fileInput.files = files;
+        uploadBox.innerHTML = `<strong>Selected:</strong> ${selectedFile.name}`;
+      }
+    });
+
+    document.querySelectorAll(".card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const action = card.querySelector("h3").innerText;
+
+        if (action.includes("Training")) {
+          window.location.href = "/training";
+          return;
+        }
+
+        if (!selectedFile) {
+          alert("Please upload an image first.");
+          return;
+        }
+        document.getElementById("loading").style.display = "block";
+
+        document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+
+        const formData = new FormData();
+        formData.append("image", selectedFile);
+        formData.append("task", action);
+
+        fetch("/analyze", {
+          method: "POST",
+          body: formData,
+        })
+          .then((res) => {
+            if (res.redirected) {
+              window.location.href = res.url;
+            } else {
+              alert("Unexpected response from server.");
+            }
+          })
+          .catch((err) => {
+            console.error("❌ Error during analysis:", err);
+            alert("Error analyzing image.");
+          });
+      });
+    });
+  </script>
+
+  <script>
+    
+    window.addEventListener("pageshow", function () {
+      document.getElementById("loading").style.display = "none";
+    });
+  </script>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("overlay").classList.toggle("show");
+    }
+
+    function closeSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+    }
+
+    document.querySelectorAll('.sidebar a').forEach(link => {
+      link.addEventListener('click', closeSidebar);
+    });
+  </script>
+
+  <script>
+    const cameraInput = document.getElementById("cameraInput");
+
+    cameraInput.addEventListener("change", function (e) {
+      selectedFile = e.target.files[0];
+      uploadBox.innerHTML = `<strong>Captured:</strong> ${selectedFile.name}`;
+    });
+  </script>
+
+
+  <div id="loading" class="loading-screen">
+    <div class="dot-loader">
+      <span></span><span></span><span></span>
+    </div>
+    <p>Analyzing image... please wait</p>
+  </div>
+
+</body>
+</html>
