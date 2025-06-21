@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CropIQ - Training</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">🌿 CropIQ</div>
+    <div class="hamburger" onclick="toggleSidebar()">☰</div>
+
+    <nav class="desktop-nav">
+      <a href="/index">Home</a>
+      <a href="#">Diagnostics</a>
+      <a href="/training">Training</a>
+      <a href="#">Dashboard</a>
+      <a href="/account">Account</a>
+      <a href="/logout">Sign Out</a>
+    </nav>
+  </header>
+
+  <div id="sidebar" class="sidebar">
+    <a href="/index">Home</a>
+    <a href="#">Diagnostics</a>
+    <a href="/training">Training</a>
+    <a href="#">Dashboard</a>
+    <a href="/account">Account</a>
+    <a href="/logout">Sign Out</a>
+  </div>
+
+  <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+  <div class="container">
+    <h2>📚 Training</h2>
+
+    <div class="profile-section">
+      <h3>Welcome to CropIQ Training</h3>
+      <p>Access a variety of educational resources designed to help you enhance your crop diagnosis and management skills.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card" onclick="window.location.href='/tutorials'">
+        <h3>🎓 Tutorials</h3>
+        <p>Step-by-step guides to mastering CropIQ tools and features.</p>
+      </div>
+      <div class="card" onclick="window.location.href='/video-library'">
+        <h3>🎥 Video Library</h3>
+        <p>Watch expert-led sessions and demonstrations.</p>
+      </div>
+      <div class="card" onclick="window.location.href='/certification'">
+        <h3>🏅 Certification</h3>
+        <p>Take assessments and earn CropIQ skill badges.</p>
+      </div>
+      <div class="card" onclick="window.location.href='/resources'">
+        <h3>📘 Resource Center</h3>
+        <p>Download manuals, crop care charts, and training documents.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("overlay").classList.toggle("show");
+    }
+
+    function closeSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+    }
+
+    document.queryS
