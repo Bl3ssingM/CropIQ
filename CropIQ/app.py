@@ -79,10 +79,25 @@ def training():
         return redirect(url_for("home"))
     return render_template("training.html")
 
+@app.route("/account")
+def account():
+    if "user_email" not in session:
+        return redirect(url_for("home"))
+    user = {
+        'name': 'John Doe',
+        'email': 'john@example.com',
+        'role': 'Farmer',
+        'subscription': 'Premium'
+    }
+    return render_template('account.html', user=user)
+
+
 @app.route("/analyze", methods=["POST"])
 def analyze():
     if "user_email" not in session:
         return redirect(url_for("home"))
+    
+
 
     image = request.files.get("image")
     task = request.form.get("task", "General analysis")

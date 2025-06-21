@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>CropIQ - Training</title>
+  <title>CropIQ - My Account</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
@@ -17,7 +17,7 @@
       <a href="/index">Home</a>
       <a href="#">Diagnostics</a>
       <a href="/training">Training</a>
-      <a href="#">Dashboard</a>
+      <a href="/dashboard">Dashboard</a>
       <a href="/account">Account</a>
       <a href="/logout">Sign Out</a>
     </nav>
@@ -27,7 +27,7 @@
     <a href="/index">Home</a>
     <a href="#">Diagnostics</a>
     <a href="/training">Training</a>
-    <a href="#">Dashboard</a>
+    <a href="/dashboard">Dashboard</a>
     <a href="/account">Account</a>
     <a href="/logout">Sign Out</a>
   </div>
@@ -35,29 +35,32 @@
   <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
 
   <div class="container">
-    <h2>📚 Training</h2>
+    <h2>👤 My Account</h2>
 
     <div class="profile-section">
-      <h3>Welcome to CropIQ Training</h3>
-      <p>Access a variety of educational resources designed to help you enhance your crop diagnosis and management skills.</p>
+      <h3>Account Overview</h3>
+      <p><strong>Name:</strong> {{ user.name }}</p>
+      <p><strong>Email:</strong> {{ user.email }}</p>
+      <p><strong>Role:</strong> {{ user.role }}</p>
+      <p><strong>Subscription:</strong> {{ user.subscription or "Free" }}</p>
     </div>
 
     <div class="cards">
-      <div class="card" onclick="window.location.href='/tutorials'">
-        <h3>🎓 Tutorials</h3>
-        <p>Step-by-step guides to mastering CropIQ tools and features.</p>
+      <div class="card" onclick="window.location.href='/update-profile'" style="cursor: pointer;">
+        <h3>📝 Update Profile</h3>
+        <p>Edit your personal and contact information.</p>
       </div>
-      <div class="card" onclick="window.location.href='/video-library'">
-        <h3>🎥 Video Library</h3>
-        <p>Watch expert-led sessions and demonstrations.</p>
+      <div class="card" onclick="window.location.href='/change-password'" style="cursor: pointer;">
+        <h3>🔒 Change Password</h3>
+        <p>Update your password for enhanced security.</p>
       </div>
-      <div class="card" onclick="window.location.href='/certification'">
-        <h3>🏅 Certification</h3>
-        <p>Take assessments and earn CropIQ skill badges.</p>
+      <div class="card" onclick="window.location.href='/usage-history'" style="cursor: pointer;">
+        <h3>📊 Usage History</h3>
+        <p>See your recent crop analyses and uploads.</p>
       </div>
-      <div class="card" onclick="window.location.href='/resources'">
-        <h3>📘 Resource Center</h3>
-        <p>Download manuals, crop care charts, and training documents.</p>
+      <div class="card" onclick="window.location.href='/settings'" style="cursor: pointer;">
+        <h3>⚙️ Preferences</h3>
+        <p>Set your preferred language, crop types, and notifications.</p>
       </div>
     </div>
   </div>
