@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Past Results</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+
+  .history {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+.history-card {
+  background: #fff;
+  padding: 0.5rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: transform 0.2s;
+  text-align: center;
+}
+
+.history-card:hover {
+  transform: translateY(-3px);
+}
+
+.history-card img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.history-card p {
+  margin-top: 0.5rem;
+  font-size: 0.9em;
+  color: #333;
+}
+
+.history-container {
+      padding: 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+  }
+
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🌿 CropIQ</div>
+    <nav>
+      <a href="/dashboard">← Back to Dashboard</a>
+    </nav>
+  </header>
+
+  <div class="history-container">
+    <h2>📂 Past Results</h2>
+      <div class="history">
+        {% for a in analyses %}
+          <div class="history-card" onclick="location.href='/analysis/{{ a.id }}'">
+            <img src="{{ url_for('uploaded_file', filename=a.image_filename) }}" alt="Analysis Image">
+            <p>{{ a.task }} - {{ a.timestamp.strftime('%d %b %Y') if a.timestamp else 'Unknown' }}</p>
+          </div>
+        {% endfor %}
+      </div>
+  </div>
+ 
+</body>
+</html>

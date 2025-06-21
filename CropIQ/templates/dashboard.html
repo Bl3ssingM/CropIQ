@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSphere Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .dashboard-container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .welcome {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .quick-actions, .recent-analyses, .stats-section {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .quick-actions {
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    .dashboard-card {
+      background: #f9fff9;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .recent-analyses img {
+      width: 100%;
+      border-radius: 8px;
+      max-height: 150px;
+      object-fit: cover;
+    }
+
+    .notification-box {
+      background: #fff6e0;
+      padding: 1rem;
+      border-left: 5px solid #ffc107;
+      border-radius: 6px;
+    }
+
+    @media screen and (max-width: 600px) {
+      .welcome {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🌿 CropIQ</div>
+    <div class="hamburger" onclick="toggleSidebar()">☰</div>
+
+    <nav class="desktop-nav">
+      <a href="/index">Home</a>
+      <a href="#">Diagnostics</a>
+      <a href="/training">Training</a>
+      <a href="#">Dashboard</a>
+      <a href="#">Account</a>
+      <a href="/logout">Sign Out</a>
+    </nav>
+  </header>
+
+  <div id="sidebar" class="sidebar">
+    <a href="/index">Home</a>
+    <a href="#">Diagnostics</a>
+    <a href="#">Training</a>
+    <a href="#">Dashboard</a>
+    <a href="#">Account</a>
+    <a href="/logout">Sign Out</a>
+  </div>
+
+  <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+  <div class="dashboard-container">
+    <div class="welcome">👋 Welcome back, Farmer!</div>
+
+    <div class="quick-actions">
+      <div class="dashboard-card" onclick="location.href='/index'">📸 Upload New Image</div>
+      <div class="dashboard-card" onclick="location.href='/training'">📘 Training Hub</div>     
+      <div class="dashboard-card" onclick="location.href='/history'">📂 All Time Results</div>
+    </div>
+
+    <div class="notification-box">
+      🌾 Tip of the Day: Rotate your crops every season to keep pests under control naturally.
+    </div>
+
+    <h3>📊 Recent Analyses</h3>
+        <div class="recent-analyses quick-actions">
+        {% for a in analyses %}
+        <div class="dashboard-card" onclick="location.href='/analysis/{{ a.id }}'">
+            <img src="{{ url_for('uploaded_file', filename=a.image_filename) }}" alt="Analysis Image">
+            <p>{{ a.task }} - {{ a.timestamp.strftime('%d %b %Y') if a.timestamp else 'Unknown' }}</p>
+        </div>
+        {% endfor %}
+        </div>
+
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("overlay").classList.toggle("show");
+    }
+
+    function closeSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+    }
+
+    document.querySelectorAll('.sidebar a').forEach(link => {
+      link.addEventListener('click', closeSidebar);
+    });
+  </script>
+</body>
+</html>
