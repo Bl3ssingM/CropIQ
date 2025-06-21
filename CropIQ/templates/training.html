@@ -73,4 +73,7 @@
       document.getElementById("overlay").classList.remove("show");
     }
 
-    document.queryS
+    document.querySelectorAll('.sidebar a').forEach(link => {
+      link.addEventListener('click', closeSidebar);
+    });
+  </script>
