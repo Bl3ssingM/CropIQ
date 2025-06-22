@@ -116,6 +116,10 @@
 
     document.querySelectorAll(".card").forEach((card) => {
       card.addEventListener("click", () => {
+
+        if (navigator.vibrate) {
+          navigator.vibrate(50);
+        }
         const action = card.querySelector("h3").innerText;
 
         if (action.includes("Training")) {

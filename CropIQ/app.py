@@ -30,8 +30,13 @@ GEMINI_MODEL = "gemini-2.5-flash"
 GEMINI_API_URL = f"https://generativelanguage.googleapis.com/v1/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
 
 @app.route("/", methods=["GET"])
+def splash_screen():
+    return render_template("loading.html")
+
+@app.route("/auth", methods=["GET"])
 def home():
     return render_template("auth.html")
+
 
 from flask import request, session, jsonify
 from firebase_admin import auth as firebase_auth
