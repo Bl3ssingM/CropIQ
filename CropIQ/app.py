@@ -187,6 +187,97 @@ def result():
 def uploaded_file(filename):
     return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
+
+@app.route("/api/tip")
+def get_tip():
+    if "user_email" not in session:
+        return jsonify({"tip": "Not logged in."}), 401
+
+    user_email = session["user_email"]
+    now = datetime.now(timezone.utc)
+
+    try:
+        # ✅ Check if user has uploaded at least one analysis
+        user_analysis = list(
+            db.collection("analysis_results")
+            .where("email", "==", user_email)
+            .limit(1)
+            .stream()
+        )
+
+        if not user_analysis:
+            return jsonify({
+                "tip": "🌱 No tip available yet. Upload an image to get personalized advice!"
+            })
+
+        # ✅ Only proceed if analysis exists
+        tip_doc_ref = db.collection("user_tips").document(user_email)
+        tip_doc = tip_doc_ref.get()
+
+        if tip_doc.exists:
+            tip_data = tip_doc.to_dict()
+            last_generated = tip_data.get("timestamp")
+
+            if hasattr(last_generated, 'to_datetime'):
+                last_generated = last_generated.to_datetime()
+
+            if last_generated is None or (now - last_generated).total_seconds() > 60:
+                tip = generate_farming_tip(user_email)
+                tip_doc_ref.set({"tip": tip, "timestamp": now})
+            else:
+                tip = tip_data.get("tip", "No tip found.")
+        else:
+            tip = generate_farming_tip(user_email)
+            tip_doc_ref.set({"tip": tip, "timestamp": now})
+
+        tip_html = markdown.markdown(tip)
+        return jsonify({"tip": tip_html})
+
+    except Exception as e:
+        print("🔥 Error in /api/tip:", e)
+        return jsonify({"tip": "⚠️ Unable to fetch tip."}), 500
+
+
+from datetime import datetime, timezone
+import requests  # Make sure this is imported
+
+def generate_farming_tip(user_email):
+    last_result_doc = db.collection("analysis_results")\
+        .where("email", "==", user_email)\
+        .order_by("timestamp", direction=firestore.Query.DESCENDING)\
+        .limit(1)\
+        .stream()
+
+    last_result_text = "Give me a helpful farming tip."
+    for doc in last_result_doc:
+        data = doc.to_dict()
+        last_result_text = (
+            f"Based on this analysis result: {data.get('result', '')}, give me a simple, practical farming tip. "
+            "Only proceed if the content is related to farming. "
+            "If the image or result is unrelated to farming, ignore it and do not give any tip related to it. "
+            "Format the output by starting with a bold heading followed by a colon (e.g., **Irrigation Tip:**), "
+            "then provide the tip text without any other bold formatting. Keep the tip short and practical."
+        )
+
+
+    gemini_payload = {
+        "contents": [{
+            "parts": [
+                {"text": last_result_text}
+            ]
+        }]
+    }
+
+    try:
+        response = requests.post(GEMINI_API_URL, headers={"Content-Type": "application/json"}, json=gemini_payload)
+        gemini_reply = response.json()
+
+        return gemini_reply.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "Stay consistent with watering and rotate crops.")
+    except Exception as e:
+        print("⚠️ Gemini API Error:", e)
+        return "Unable to fetch tip at the moment."
+
+
 @app.route("/dashboard")
 def dashboard():
     if "user_email" not in session:
@@ -194,8 +285,11 @@ def dashboard():
 
     user_email = session["user_email"]
     analyses = []
+    tip = "🌱 No tip available yet."
+    now = datetime.now(timezone.utc)
 
     try:
+        # 1. Get recent analyses
         docs = db.collection("analysis_results") \
                  .where("email", "==", user_email) \
                  .order_by("timestamp", direction=firestore.Query.DESCENDING) \
@@ -203,18 +297,55 @@ def dashboard():
 
         for doc in docs:
             data = doc.to_dict()
-            analyses.append({
+            analysis_obj = {
                 "id": doc.id,
                 "task": data.get("task", "Unknown Task"),
                 "image_filename": data.get("image_filename"),
                 "result": data.get("result"),
                 "timestamp": data.get("timestamp")
-            })
+            }
+            analyses.append(analysis_obj)
+
+        # 2. Only proceed with tip generation if the user has at least one analysis
+        if analyses:
+            # 2a. Check for recent tip in Firestore
+            tip_doc_ref = db.collection("user_tips").document(user_email)
+            tip_doc = tip_doc_ref.get()
+
+            if tip_doc.exists:
+                tip_data = tip_doc.to_dict()
+                last_generated = tip_data.get("timestamp")
+
+                if hasattr(last_generated, 'to_datetime'):
+                    last_generated = last_generated.to_datetime()
+
+                if last_generated is None or (now - last_generated).total_seconds() > 60:
+                    print("🔄 Tip is old or missing — generating new one.")
+                    tip = generate_farming_tip(user_email)
+                    tip_doc_ref.set({
+                        "tip": tip,
+                        "timestamp": now
+                    })
+                else:
+                    tip = tip_data.get("tip", tip)
+                    print("⏳ Reusing existing tip (still fresh):", tip)
+            else:
+                print("🆕 No tip found — generating and saving a new one.")
+                tip = generate_farming_tip(user_email)
+                tip_doc_ref.set({
+                    "tip": tip,
+                    "timestamp": now
+                })
+        else:
+            print("🚫 No analysis found — skipping tip generation and storage.")
 
     except Exception as e:
-        print("🔥 Firestore Error:", e)
+        print("🔥 Firestore or Gemini Error:", e)
 
-    return render_template("dashboard.html", analyses=analyses)
+    tip_html = markdown.markdown(tip)
+    return render_template("dashboard.html", analyses=analyses, tip_text=tip_html)
+
+import markdown
 
 @app.route("/analysis/<doc_id>")
 def view_analysis(doc_id):
@@ -232,10 +363,15 @@ def view_analysis(doc_id):
         if data["email"] != session["user_email"]:
             return "Unauthorized", 403
 
-        return render_template("analysis_detail.html", analysis=data)
+        # Convert Markdown to HTML for the result field
+        result_html = markdown.markdown(data.get("result", ""))
+
+        # Add the converted HTML to data or send separately
+        return render_template("analysis_detail.html", analysis=data, result_html=result_html)
 
     except Exception as e:
         return f"Error: {str(e)}", 500
+
     
 @app.route("/history")
 def history():

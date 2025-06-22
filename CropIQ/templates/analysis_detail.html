@@ -22,7 +22,7 @@
     <div class="result-box">
       <h3>{{ analysis.task }}</h3>
       <p><strong>Date:</strong> {{ analysis.timestamp.strftime('%d %B %Y') if analysis.timestamp else 'N/A' }}</p>
-      <div>{{ analysis.result|safe }}</div>
+      <div>{{ result_html | safe}}</div>
     </div>
   </div>
 </body>

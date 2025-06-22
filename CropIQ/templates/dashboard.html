@@ -97,19 +97,32 @@
       <div class="dashboard-card" onclick="location.href='/history'">📂 All Time Results</div>
     </div>
 
-    <div class="notification-box">
-      🌾 Tip of the Day: Rotate your crops every season to keep pests under control naturally.
+    <h3>🌾 Daily tips:</h3>
+    <div class="notification-box" id="farming-tip-box">
+      {% if analyses and tip_text and "No tip available" not in tip_text %}
+        {{ tip_text | safe }}
+      {% else %}
+        🌱 No tip available yet. Upload an image to get personalized advice!
+      {% endif %}
     </div>
 
+
+
     <h3>📊 Recent Analyses</h3>
-        <div class="recent-analyses quick-actions">
-        {% for a in analyses %}
-        <div class="dashboard-card" onclick="location.href='/analysis/{{ a.id }}'">
-            <img src="{{ url_for('uploaded_file', filename=a.image_filename) }}" alt="Analysis Image">
-            <p>{{ a.task }} - {{ a.timestamp.strftime('%d %b %Y') if a.timestamp else 'Unknown' }}</p>
-        </div>
-        {% endfor %}
-        </div>
+
+    {% if analyses %}
+    <div class="recent-analyses">
+      {% for a in analyses %}
+      <div class="dashboard-card" onclick="location.href='/analysis/{{ a.id }}'">
+        <img src="{{ url_for('uploaded_file', filename=a.image_filename) }}" alt="Analysis Image">
+        <p>{{ a.task }} - {{ a.timestamp.strftime('%d %b %Y') if a.timestamp else 'Unknown' }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>No analyses found yet. Start by uploading a new image. 🌱</p>
+    {% endif %}
+  </div>
 
   </div>
 
@@ -127,6 +140,25 @@
     document.querySelectorAll('.sidebar a').forEach(link => {
       link.addEventListener('click', closeSidebar);
     });
+  </script>
+
+  <script>
+    async function fetchTip() {
+      try {
+        const res = await fetch("/api/tip");
+        if (!res.ok) throw new Error("Failed to fetch tip");
+        const data = await res.json();
+        document.getElementById("farming-tip-box").innerHTML = data.tip;
+      } catch (error) {
+        console.error("❌ Error fetching tip:", error);
+      }
+    }
+
+    // Call it on page load
+    fetchTip();
+
+    // Call it every 60 seconds
+    setInterval(fetchTip, 60000);
   </script>
 </body>
 </html>
