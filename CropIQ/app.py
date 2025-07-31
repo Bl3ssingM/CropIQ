@@ -101,8 +101,6 @@ def account():
 def analyze():
     if "user_email" not in session:
         return redirect(url_for("home"))
-    
-
 
     image = request.files.get("image")
     task = request.form.get("task", "General analysis")
@@ -110,12 +108,19 @@ def analyze():
     if not image:
         return redirect(url_for("index"))
 
+    TASK_MAP = {
+        "🛡️ Pest & Disease Detection": "pest and disease detection",
+        "🌿 Weed Management": "weed detection",
+        "🌱 Soil Monitoring": "soil problem analysis"
+    }
+
+    session["analysis_type"] = TASK_MAP.get(task, "general analysis")
+
     # Save image to the uploads folder
     filename = image.filename
     image_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
     image.save(image_path)
 
-    # Convert image to base64
     with open(image_path, "rb") as img_file:
         image_data = base64.b64encode(img_file.read()).decode("utf-8")
 
@@ -170,7 +175,7 @@ def analyze():
     # Store result and image for this session
     session["analysis_result"] = result
     session["uploaded_image"] = filename
-
+    session.pop("chat_history", None)
     return redirect(url_for("result"))
 
 @app.route("/result")
@@ -192,7 +197,94 @@ def result():
 def uploaded_file(filename):
     return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
+import re
 
+def clean_markdown(text):
+    text = text.strip()
+    text = re.sub(r'\r\n|\r', '\n', text) 
+    text = re.sub(r'\n{3,}', '\n\n', text)  
+    return text
+
+import json
+import markdown
+from flask import request, session, jsonify
+import requests
+
+@app.route("/api/chat", methods=["POST"])
+def chat_about_result():
+    if "user_email" not in session:
+        return jsonify({"answer": "⚠️ Please log in first."}), 401
+
+    question = request.json.get("question", "").strip()
+    if not question:
+        return jsonify({"answer": "❓ Please enter a valid question."}), 400
+
+    context = session.get("analysis_result", "No analysis result available.")
+    functionality = session.get("analysis_type", "unknown analysis type")
+
+    system_prompt = (
+        "You are a helpful and friendly farming assistant. You are given a crop analysis result along with the type of analysis performed.\n\n"
+        f"🔍 Current analysis type: {functionality} (either 'pest and disease detection', 'weed detection', or 'soil problem analysis')\n"
+        f"📊 Crop analysis result:\n{context}\n\n"
+        "Please respond based on the type of user question:\n"
+        "1. 💬 If the user is being friendly or says hello, respond casually with a greeting — don’t include crop info.\n"
+        "2. 🌿 If the question is about the **current analysis type**, answer clearly and helpfully.\n"
+        "3. 🚫 If the question is about a **different analysis type**, respond kindly but clearly with:\n"
+        "   “This result is for **{functionality}** only. Please upload a new image to run a different analysis.”\n"
+        "   - Don’t offer to switch or explain other types.\n"
+        "4. ❓ If the question is unrelated to farming (like 'what are you' or 'who made you'), respond playfully with something like:\n"
+        "   “I’m your friendly farming assistant 🤖🌾 here to help with crop analysis!”\n\n"
+        "When answering crop-related questions:\n"
+        "- Use short headings and bullet points if helpful\n"
+        "- Add emojis to make the reply more friendly 😊\n"
+        "- Keep responses simple and minimal — don’t overwhelm the user"
+    )
+
+
+
+
+    chat_history = session.get("chat_history", [])
+
+    if not chat_history:
+        chat_history.append({"role": "user", "parts": [{"text": system_prompt}]})
+
+    chat_history.append({"role": "user", "parts": [{"text": question}]})
+
+    payload = {"contents": chat_history}
+
+    try:
+        print("📤 Payload to Gemini:\n", json.dumps(payload, indent=2))
+        response = requests.post(
+            GEMINI_API_URL,
+            headers={"Content-Type": "application/json"},
+            json=payload
+        )
+        response.raise_for_status()
+        gemini_reply = response.json()
+
+        raw_text = (
+            gemini_reply.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", "")
+            .strip()
+        )
+
+        if not raw_text:
+            return jsonify({"answer": "⚠️ Sorry, I couldn't generate a response. Please try again."})
+
+        chat_history.append({"role": "model", "parts": [{"text": raw_text}]})
+        session["chat_history"] = chat_history
+
+        cleaned = clean_markdown(raw_text)
+        formatted_answer = markdown.markdown(cleaned)
+
+        return jsonify({"answer": formatted_answer})
+
+    except Exception as e:
+        print("❌ Chatbot error:", e)
+        return jsonify({"answer": "⚠️ Something went wrong. Try again later."}), 500
+ 
 @app.route("/api/tip")
 def get_tip():
     if "user_email" not in session:
@@ -244,7 +336,7 @@ def get_tip():
 
 
 from datetime import datetime, timezone
-import requests  # Make sure this is imported
+import requests 
 
 def generate_farming_tip(user_email):
     last_result_doc = db.collection("analysis_results")\

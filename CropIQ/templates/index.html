@@ -5,6 +5,54 @@
   <title>AgriSphere - Upload Crop Image</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .remove-btn {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 25px;
+      height: 25px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .remove-btn:hover {
+      background-color: #c0392b;
+    }
+
+    .preview-img {
+      max-width: 200px;
+      max-height: 200px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .preview-wrapper {
+      position: relative;
+      display: inline-block;
+      margin-top: 15px;
+    }
+
+    .upload-box {
+      text-align: center;
+    }
+
+    .file-name {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #444;
+      word-break: break-word;
+    }
+  </style>
 </head>
 
 <body>
@@ -34,22 +82,17 @@
 
   <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
 
-
-
   <div class="container">
     <h2>Upload Crop Image</h2>
 
-  <div class="upload-box" id="upload-box">
-    Drag and drop an image, or
-    <span onclick="document.getElementById('fileInput').click()">Browse</span>
-    or
-    <span onclick="document.getElementById('cameraInput').click()">Capture📷</span>
-
-    <input type="file" id="fileInput" style="display:none" accept="image/*">
-
-    <input type="file" id="cameraInput" style="display:none" accept="image/*" capture="environment">
-  </div>
-
+    <div class="upload-box" id="upload-box">
+      Drag and drop an image, or
+      <span onclick="document.getElementById('fileInput').click()">Browse</span>
+      or
+      <span onclick="document.getElementById('cameraInput').click()">Capture📷</span>
+      <input type="file" id="fileInput" style="display:none" accept="image/*">
+      <input type="file" id="cameraInput" style="display:none" accept="image/*" capture="environment">
+    </div>
 
     <div class="cards">
       <div class="card">
@@ -68,22 +111,71 @@
         <h3>📘 Training & Knowledge Hub</h3>
         <p>Access tutorials, seasonal farming insights, and sustainable practices</p>
       </div>
-
     </div>
-
   </div>
 
   <script>
     let selectedFile = null;
-
     const fileInput = document.getElementById("fileInput");
+    const cameraInput = document.getElementById("cameraInput");
     const uploadBox = document.getElementById("upload-box");
 
-    fileInput.addEventListener("change", function (e) {
-      selectedFile = e.target.files[0];
-      uploadBox.innerHTML = `<strong>Selected:</strong><div class="file-name" title="${selectedFile.name}">${selectedFile.name}</div>`;
+    function renderPreview(file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        uploadBox.innerHTML = `
+          <div class="preview-wrapper">
+            <button id="removeBtn" class="remove-btn" title="Clear">×</button>
+            <img src="${e.target.result}" alt="Preview" class="preview-img">
+          </div>
+          <div class="file-name" title="${file.name}">${file.name}</div>
+        `;
+        addRemoveListener();
+      };
+      reader.readAsDataURL(file);
+    }
 
-    });
+    function addRemoveListener() {
+      const removeBtn = document.getElementById("removeBtn");
+      if (removeBtn) {
+        removeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedFile = null;
+          fileInput.value = "";
+          cameraInput.value = "";
+          uploadBox.innerHTML = `
+            Drag and drop an image, or
+            <span onclick="document.getElementById('fileInput').click()">Browse</span>
+            or
+            <span onclick="document.getElementById('cameraInput').click()">Capture📷</span>
+            <input type="file" id="fileInput" style="display:none" accept="image/*">
+            <input type="file" id="cameraInput" style="display:none" accept="image/*" capture="environment">
+          `;
+          bindFileInputEvents(); // Re-bind inputs after clearing
+        });
+      }
+    }
+
+    function bindFileInputEvents() {
+      const fileInput = document.getElementById("fileInput");
+      const cameraInput = document.getElementById("cameraInput");
+
+      fileInput.addEventListener("change", function (e) {
+        if (e.target.files.length > 0) {
+          selectedFile = e.target.files[0];
+          renderPreview(selectedFile);
+        }
+      });
+
+      cameraInput.addEventListener("change", function (e) {
+        if (e.target.files.length > 0) {
+          selectedFile = e.target.files[0];
+          renderPreview(selectedFile);
+        }
+      });
+    }
+
+    bindFileInputEvents();
 
     ["dragenter", "dragover", "dragleave", "drop"].forEach(eventName => {
       uploadBox.addEventListener(eventName, (e) => {
@@ -93,35 +185,27 @@
     });
 
     ["dragenter", "dragover"].forEach(eventName => {
-      uploadBox.addEventListener(eventName, () => {
-        uploadBox.classList.add("dragover");
-      }, false);
+      uploadBox.classList.add("dragover");
     });
 
     ["dragleave", "drop"].forEach(eventName => {
-      uploadBox.addEventListener(eventName, () => {
-        uploadBox.classList.remove("dragover");
-      }, false);
+      uploadBox.classList.remove("dragover");
     });
-
 
     uploadBox.addEventListener("drop", (e) => {
       const files = e.dataTransfer.files;
       if (files.length > 0) {
         selectedFile = files[0];
         fileInput.files = files;
-        uploadBox.innerHTML = `<strong>Selected:</strong> ${selectedFile.name}`;
+        renderPreview(selectedFile);
       }
     });
 
     document.querySelectorAll(".card").forEach((card) => {
       card.addEventListener("click", () => {
+        if (navigator.vibrate) navigator.vibrate(50);
 
-        if (navigator.vibrate) {
-          navigator.vibrate(50);
-        }
         const action = card.querySelector("h3").innerText;
-
         if (action.includes("Training")) {
           window.location.href = "/training";
           return;
@@ -131,6 +215,7 @@
           alert("Please upload an image first.");
           return;
         }
+
         document.getElementById("loading").style.display = "block";
 
         document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
@@ -144,29 +229,26 @@
           method: "POST",
           body: formData,
         })
-          .then((res) => {
-            if (res.redirected) {
-              window.location.href = res.url;
-            } else {
-              alert("Unexpected response from server.");
-            }
-          })
-          .catch((err) => {
-            console.error("❌ Error during analysis:", err);
-            alert("Error analyzing image.");
-          });
+        .then((res) => {
+          if (res.redirected) {
+            window.location.href = res.url;
+          } else {
+            alert("Unexpected response from server.");
+          }
+        })
+        .catch((err) => {
+          console.error("❌ Error during analysis:", err);
+          alert("Error analyzing image.");
+        });
       });
     });
   </script>
 
   <script>
-    
     window.addEventListener("pageshow", function () {
       document.getElementById("loading").style.display = "none";
     });
-  </script>
 
-  <script>
     function toggleSidebar() {
       document.getElementById("sidebar").classList.toggle("open");
       document.getElementById("overlay").classList.toggle("show");
@@ -181,16 +263,6 @@
       link.addEventListener('click', closeSidebar);
     });
   </script>
-
-  <script>
-    const cameraInput = document.getElementById("cameraInput");
-
-    cameraInput.addEventListener("change", function (e) {
-      selectedFile = e.target.files[0];
-      uploadBox.innerHTML = `<strong>Captured:</strong> ${selectedFile.name}`;
-    });
-  </script>
-
 
   <div id="loading" class="loading-screen">
     <div class="dot-loader">
