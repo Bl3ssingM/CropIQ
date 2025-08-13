@@ -237,7 +237,7 @@ def chat_about_result():
         "When answering crop-related questions:\n"
         "- Use short headings and bullet points if helpful\n"
         "- Add emojis to make the reply more friendly 😊\n"
-        "- Keep responses simple and minimal — don’t overwhelm the user"
+        "- Keep responses simple and minimal, but not too minimal — don’t overwhelm the user"
     )
 
 

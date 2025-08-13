@@ -4,6 +4,21 @@
   <meta charset="UTF-8">
   <title>Past Results</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    (function() {
+      try {
+        if (localStorage.getItem('darkmode') === 'enabled') {
+          document.write('<body class="dark">');
+        } else {
+          document.write('<body>');
+        }
+      } catch(e) {
+        document.write('<body>');
+      }
+    })();
+  </script>
+
+  <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <style>
 
@@ -46,6 +61,20 @@
       margin: 0 auto;
   }
 
+    .dark .history-card {
+    background: #1e1e1e;
+    color: #ddd;
+  }
+
+  .dark .history-card p {
+    color: #ccc;
+  }
+
+      body.dark {
+      background-color: #121212;
+      color: #eee;
+    }
+
 
   </style>
 </head>
@@ -68,6 +97,5 @@
         {% endfor %}
       </div>
   </div>
- 
 </body>
 </html>

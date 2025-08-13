@@ -2,8 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>AgriSphere - Upload Crop Image</title>
+  <title>CropIQ - Upload Crop Image</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('darkmode') === 'enabled') {
+          document.write('<body class="dark">');
+        } else {
+          document.write('<body>');
+        }
+      } catch(e) {
+        document.write('<body>');
+      }
+    })();
+  </script>
+
+  <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <style>
     .remove-btn {
@@ -52,11 +67,122 @@
       color: #444;
       word-break: break-word;
     }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      backdrop-filter: blur(4px);
+    }
+
+    figure {
+      position: relative;
+      margin: auto;
+      width: 6.250em;
+      height: 6.250em;
+      animation: rotate 2.4s linear infinite;
+    }
+
+    .white {
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      animation: flash 2.4s linear infinite;
+      opacity: 0;
+    }
+
+    .dot {
+      position: absolute;
+      margin: auto;
+      width: 2.4em;
+      height: 2.4em;
+      border-radius: 100%;
+      transition: all 1s ease;
+    }
+
+    .dot:nth-child(2) {
+      top: 0;
+      bottom: 0;
+      left: 0;
+      background: #FF4444;
+      animation: dotsY 2.4s linear infinite;
+    }
+
+    .dot:nth-child(3) {
+      left: 0;
+      right: 0;
+      top: 0;
+      background: #FFBB33;
+      animation: dotsX 2.4s linear infinite;
+    }
+
+    .dot:nth-child(4) {
+      top: 0;
+      bottom: 0;
+      right: 0;
+      background: #99CC00;
+      animation: dotsY 2.4s linear infinite;
+    }
+
+    .dot:nth-child(5) {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #33B5E5;
+      animation: dotsX 2.4s linear infinite;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0); }
+      10% { width: 6.250em; height: 6.250em; }
+      66% { width: 2.4em; height: 2.4em; }
+      100% { transform: rotate(360deg); width: 6.250em; height: 6.250em; }
+    }
+
+    @keyframes dotsY {
+      66% { opacity: .1; width: 2.4em; }
+      77% { opacity: 1; width: 0; }
+    }
+
+    @keyframes dotsX {
+      66% { opacity: .1; height: 2.4em; }
+      77% { opacity: 1; height: 0; }
+    }
+
+    @keyframes flash {
+      33% { opacity: 0; border-radius: 0%; }
+      55% { opacity: .6; border-radius: 100%; }
+      66% { opacity: 0; }
+    }
+
+    body.no-scroll {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+  body.dark .loading-overlay {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  body.dark .file-name {
+    color: #c0c0c0;
+  }
+
+
+
   </style>
 </head>
 
 <body>
-
   <header>
     <div class="logo">🌿 CropIQ</div>
     <div class="hamburger" onclick="toggleSidebar()">☰</div>
@@ -68,6 +194,40 @@
       <a href="/dashboard">Dashboard</a>
       <a href="/account">Account</a>
       <a href="/logout">Sign Out</a>
+
+    <div class="dark-toggle-container">
+      <input type="checkbox" id="darkmode-toggle" />
+      <label for="darkmode-toggle" class="dark-toggle-label">
+        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
+          <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)" width="40.001" height="16" />
+          <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001" height="16" />
+          <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)" width="40.001" height="16" />
+          <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)" width="16" height="39.999" />
+          <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)" width="40.001" height="16" />
+          <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)" width="40.001" height="16" />
+          <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)" width="40.001" height="16" />
+          <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16" height="39.999" />
+          <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
+              c-79.4,0-144-64.6-144-144s64.6-144,144-144s144,64.6,144,144S327.4,392,248,392z" />
+          <rect x="240" width="16" height="72" />
+          <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999" height="16" />
+          <rect y="240" width="72" height="16" />
+          <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16" height="71.999" />
+          <rect x="240" y="424" width="16" height="72" />
+          <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)" width="71.999" height="16" />
+          <rect x="424" y="240" width="72" height="16" />
+          <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16" height="71.999" />
+        </svg>
+        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;" xml:space="preserve">
+          <path d="M25.068,48.889c-9.173,0-18.017-5.06-22.396-13.804C-3.373,23.008,1.164,8.467,13.003,1.979l2.061-1.129l-0.615,2.268
+            c-1.479,5.459-0.899,11.25,1.633,16.306c2.75,5.493,7.476,9.587,13.305,11.526c5.831,1.939,12.065,1.492,17.559-1.258v0
+            c0.25-0.125,0.492-0.258,0.734-0.391l2.061-1.13l-0.585,2.252c-1.863,6.873-6.577,12.639-12.933,15.822
+            C32.639,48.039,28.825,48.888,25.068,48.889z M12.002,4.936c-9.413,6.428-12.756,18.837-7.54,29.253
+            c5.678,11.34,19.522,15.945,30.864,10.268c5.154-2.582,9.136-7.012,11.181-12.357c-5.632,2.427-11.882,2.702-17.752,0.748
+            c-6.337-2.108-11.473-6.557-14.463-12.528C11.899,15.541,11.11,10.16,12.002,4.936z" />
+        </svg>
+      </label>
+    </div>
     </nav>
   </header>
 
@@ -78,6 +238,39 @@
     <a href="/dashboard">Dashboard</a>
     <a href="/account">Account</a>
     <a href="/logout">Sign Out</a>
+    <div class="dark-toggle-container" style="margin-top: 8px;">
+      <input type="checkbox" id="darkmode-toggle-sidebar" />
+      <label for="darkmode-toggle-sidebar" class="dark-toggle-label">
+        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
+          <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)" width="40.001" height="16" />
+          <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001" height="16" />
+          <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)" width="40.001" height="16" />
+          <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)" width="16" height="39.999" />
+          <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)" width="40.001" height="16" />
+          <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)" width="40.001" height="16" />
+          <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)" width="40.001" height="16" />
+          <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16" height="39.999" />
+          <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
+              c-79.4,0-144-64.6-144-144s64.6-144,144-144s144,64.6,144,144S327.4,392,248,392z" />
+          <rect x="240" width="16" height="72" />
+          <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999" height="16" />
+          <rect y="240" width="72" height="16" />
+          <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16" height="71.999" />
+          <rect x="240" y="424" width="16" height="72" />
+          <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)" width="71.999" height="16" />
+          <rect x="424" y="240" width="72" height="16" />
+          <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16" height="71.999" />
+        </svg>
+        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;" xml:space="preserve">
+          <path d="M25.068,48.889c-9.173,0-18.017-5.06-22.396-13.804C-3.373,23.008,1.164,8.467,13.003,1.979l2.061-1.129l-0.615,2.268
+            c-1.479,5.459-0.899,11.25,1.633,16.306c2.75,5.493,7.476,9.587,13.305,11.526c5.831,1.939,12.065,1.492,17.559-1.258v0
+            c0.25-0.125,0.492-0.258,0.734-0.391l2.061-1.13l-0.585,2.252c-1.863,6.873-6.577,12.639-12.933,15.822
+            C32.639,48.039,28.825,48.888,25.068,48.889z M12.002,4.936c-9.413,6.428-12.756,18.837-7.54,29.253
+            c5.678,11.34,19.522,15.945,30.864,10.268c5.154-2.582,9.136-7.012,11.181-12.357c-5.632,2.427-11.882,2.702-17.752,0.748
+            c-6.337-2.108-11.473-6.557-14.463-12.528C11.899,15.541,11.11,10.16,12.002,4.936z" />
+        </svg>
+      </label>
+    </div>
   </div>
 
   <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
@@ -114,162 +307,162 @@
     </div>
   </div>
 
-  <script>
-    let selectedFile = null;
+  <div id="loading" class="loading-overlay" style="display: none;">
+    <figure>
+      <div class="dot white"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </figure>
+  </div>
+
+<script>
+  let selectedFile = null;
+  const fileInput = document.getElementById("fileInput");
+  const cameraInput = document.getElementById("cameraInput");
+  const uploadBox = document.getElementById("upload-box");
+
+  function renderPreview(file) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      uploadBox.innerHTML = `
+        <div class="preview-wrapper">
+          <button id="removeBtn" class="remove-btn" title="Clear">×</button>
+          <img src="${e.target.result}" alt="Preview" class="preview-img">
+        </div>
+        <div class="file-name" title="${file.name}">${file.name}</div>
+      `;
+      addRemoveListener();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function addRemoveListener() {
+    const removeBtn = document.getElementById("removeBtn");
+    if (removeBtn) {
+      removeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedFile = null;
+        fileInput.value = "";
+        cameraInput.value = "";
+        uploadBox.innerHTML = `
+          Drag and drop an image, or
+          <span onclick="document.getElementById('fileInput').click()">Browse</span>
+          or
+          <span onclick="document.getElementById('cameraInput').click()">Capture📷</span>
+          <input type="file" id="fileInput" style="display:none" accept="image/*">
+          <input type="file" id="cameraInput" style="display:none" accept="image/*" capture="environment">
+        `;
+        bindFileInputEvents();
+      });
+    }
+  }
+
+  function bindFileInputEvents() {
     const fileInput = document.getElementById("fileInput");
     const cameraInput = document.getElementById("cameraInput");
-    const uploadBox = document.getElementById("upload-box");
 
-    function renderPreview(file) {
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        uploadBox.innerHTML = `
-          <div class="preview-wrapper">
-            <button id="removeBtn" class="remove-btn" title="Clear">×</button>
-            <img src="${e.target.result}" alt="Preview" class="preview-img">
-          </div>
-          <div class="file-name" title="${file.name}">${file.name}</div>
-        `;
-        addRemoveListener();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function addRemoveListener() {
-      const removeBtn = document.getElementById("removeBtn");
-      if (removeBtn) {
-        removeBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          selectedFile = null;
-          fileInput.value = "";
-          cameraInput.value = "";
-          uploadBox.innerHTML = `
-            Drag and drop an image, or
-            <span onclick="document.getElementById('fileInput').click()">Browse</span>
-            or
-            <span onclick="document.getElementById('cameraInput').click()">Capture📷</span>
-            <input type="file" id="fileInput" style="display:none" accept="image/*">
-            <input type="file" id="cameraInput" style="display:none" accept="image/*" capture="environment">
-          `;
-          bindFileInputEvents(); // Re-bind inputs after clearing
-        });
-      }
-    }
-
-    function bindFileInputEvents() {
-      const fileInput = document.getElementById("fileInput");
-      const cameraInput = document.getElementById("cameraInput");
-
-      fileInput.addEventListener("change", function (e) {
-        if (e.target.files.length > 0) {
-          selectedFile = e.target.files[0];
-          renderPreview(selectedFile);
-        }
-      });
-
-      cameraInput.addEventListener("change", function (e) {
-        if (e.target.files.length > 0) {
-          selectedFile = e.target.files[0];
-          renderPreview(selectedFile);
-        }
-      });
-    }
-
-    bindFileInputEvents();
-
-    ["dragenter", "dragover", "dragleave", "drop"].forEach(eventName => {
-      uploadBox.addEventListener(eventName, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      }, false);
-    });
-
-    ["dragenter", "dragover"].forEach(eventName => {
-      uploadBox.classList.add("dragover");
-    });
-
-    ["dragleave", "drop"].forEach(eventName => {
-      uploadBox.classList.remove("dragover");
-    });
-
-    uploadBox.addEventListener("drop", (e) => {
-      const files = e.dataTransfer.files;
-      if (files.length > 0) {
-        selectedFile = files[0];
-        fileInput.files = files;
+    fileInput.addEventListener("change", function (e) {
+      if (e.target.files.length > 0) {
+        selectedFile = e.target.files[0];
         renderPreview(selectedFile);
       }
     });
 
-    document.querySelectorAll(".card").forEach((card) => {
-      card.addEventListener("click", () => {
-        if (navigator.vibrate) navigator.vibrate(50);
+    cameraInput.addEventListener("change", function (e) {
+      if (e.target.files.length > 0) {
+        selectedFile = e.target.files[0];
+        renderPreview(selectedFile);
+      }
+    });
+  }
 
-        const action = card.querySelector("h3").innerText;
-        if (action.includes("Training")) {
-          window.location.href = "/training";
-          return;
+  bindFileInputEvents();
+
+  ["dragenter", "dragover", "dragleave", "drop"].forEach(eventName => {
+    uploadBox.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    }, false);
+  });
+
+  uploadBox.addEventListener("drop", (e) => {
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      selectedFile = files[0];
+      fileInput.files = files;
+      renderPreview(selectedFile);
+    }
+  });
+
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("click", () => {
+      if (navigator.vibrate) navigator.vibrate(50);
+
+      const action = card.querySelector("h3").innerText;
+
+      if (action.includes("Training")) {
+        window.location.href = "/training";
+        return;
+      }
+
+      if (!selectedFile) {
+        alert("Please upload an image first.");
+        return;
+      }
+
+      document.getElementById("loading").style.display = "flex";
+      document.body.classList.add("no-scroll");
+
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+      formData.append("task", action);
+
+      fetch("/analyze", {
+        method: "POST",
+        body: formData,
+      })
+      .then((res) => {
+        if (res.redirected) {
+          window.location.href = res.url;
+        } else {
+          alert("Unexpected response from server.");
+          document.getElementById("loading").style.display = "none";
+          document.body.classList.remove("no-scroll");
         }
-
-        if (!selectedFile) {
-          alert("Please upload an image first.");
-          return;
-        }
-
-        document.getElementById("loading").style.display = "block";
-
-        document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
-        card.classList.add("selected");
-
-        const formData = new FormData();
-        formData.append("image", selectedFile);
-        formData.append("task", action);
-
-        fetch("/analyze", {
-          method: "POST",
-          body: formData,
-        })
-        .then((res) => {
-          if (res.redirected) {
-            window.location.href = res.url;
-          } else {
-            alert("Unexpected response from server.");
-          }
-        })
-        .catch((err) => {
-          console.error("❌ Error during analysis:", err);
-          alert("Error analyzing image.");
-        });
+      })
+      .catch((err) => {
+        console.error("❌ Error during analysis:", err);
+        alert("Error analyzing image.");
+        document.getElementById("loading").style.display = "none";
+        document.body.classList.remove("no-scroll");
       });
     });
-  </script>
+  });
+  window.addEventListener("pageshow", function () {
+    document.getElementById("loading").style.display = "none";
+    document.body.classList.remove("no-scroll");
+  });
 
-  <script>
-    window.addEventListener("pageshow", function () {
-      document.getElementById("loading").style.display = "none";
-    });
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("overlay").classList.toggle("show");
+  }
 
-    function toggleSidebar() {
-      document.getElementById("sidebar").classList.toggle("open");
-      document.getElementById("overlay").classList.toggle("show");
-    }
+  function closeSidebar() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("overlay").classList.remove("show");
+  }
 
-    function closeSidebar() {
-      document.getElementById("sidebar").classList.remove("open");
-      document.getElementById("overlay").classList.remove("show");
-    }
-
-    document.querySelectorAll('.sidebar a').forEach(link => {
-      link.addEventListener('click', closeSidebar);
-    });
-  </script>
-
-  <div id="loading" class="loading-screen">
-    <div class="dot-loader">
-      <span></span><span></span><span></span>
-    </div>
-    <p>Analyzing image... please wait</p>
-  </div>
+  document.querySelectorAll('.sidebar a').forEach(link => {
+    link.addEventListener('click', closeSidebar);
+  });
+  
+</script>
 
 </body>
 </html>

@@ -4,7 +4,38 @@
   <meta charset="UTF-8">
   <title>Analysis Detail</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('darkmode') === 'enabled') {
+          document.write('<body class="dark">');
+        } else {
+          document.write('<body>');
+        }
+      } catch(e) {
+        document.write('<body>');
+      }
+    })();
+  </script>
+
+  <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <style>
+  body.dark {
+    background-color: #1a1a1a;
+    color: #f1f1f1;
+  }
+
+  body.dark a {
+    color: #8fd0ff;
+  }
+
+  body.dark .result-box {
+    background-color: #2a2a2a;
+    color: #f1f1f1;
+  }
+  </style>
 </head>
 <body>
   <header>
