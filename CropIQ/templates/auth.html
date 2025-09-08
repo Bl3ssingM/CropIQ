@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
   <title>CropIQ - Login / Signup</title>
 <style>
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
 
   html, body {
     height: 100%;
@@ -64,9 +63,7 @@
     margin-top: 10px;
   }
 
-  .auth-box button:hover {
-    background-color: #246933;
-  }
+  .auth-box button:hover { background-color: #246933; }
 
   .toggle-section {
     margin-top: 20px;
@@ -86,51 +83,42 @@
   }
 
   @media screen and (max-width: 480px) {
-    .auth-box {
-      padding: 30px 20px;
-      min-width: unset;
-    }
-
-    .auth-box h2 {
-      font-size: 1.3em;
-    }
-
-    .auth-box input,
-    .auth-box button {
-      font-size: 1em;
-    }
-
-    .toggle-section {
-      font-size: 0.9em;
-    }
+    .auth-box { padding: 30px 20px; min-width: unset; }
+    .auth-box h2 { font-size: 1.3em; }
+    .auth-box input, .auth-box button { font-size: 1em; }
+    .toggle-section { font-size: 0.9em; }
   }
 </style>
 
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
 
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCApcHrkO2FXVBb_SXrsh7sKLCBFR70QuM",
+    authDomain: "cropiq-74c44.firebaseapp.com",
+    projectId: "cropiq-74c44",
+    storageBucket: "cropiq-74c44.firebasestorage.app",
+    messagingSenderId: "618083322191",
+    appId: "1:618083322191:web:601aa48bddd75f82cbdd3a",
+    measurementId: "G-RN374PPFTJ"
+  };
 
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyCApcHrkO2FXVBb_SXrsh7sKLCBFR70QuM",
-      authDomain: "cropiq-74c44.firebaseapp.com",
-      projectId: "cropiq-74c44",
-      storageBucket: "cropiq-74c44.firebasestorage.app",
-      messagingSenderId: "618083322191",
-      appId: "1:618083322191:web:601aa48bddd75f82cbdd3a",
-      measurementId: "G-RN374PPFTJ"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-  </script>
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+</script>
 </head>
 <body>
   <div class="auth-box">
     <h2 id="form-title">Login to CropIQ</h2>
+
+    <input type="text" id="name" placeholder="First Name" style="display:none" />
+    <input type="text" id="surname" placeholder="Surname" style="display:none" />
     <input type="email" id="email" placeholder="Email" />
     <input type="password" id="password" placeholder="Password" />
+    <input type="password" id="confirm-password" placeholder="Confirm Password" style="display:none" />
+
     <button onclick="handleAuth()">Login</button>
 
     <p id="message"></p>
@@ -140,87 +128,114 @@
     </div>
   </div>
 
-  <script>
+<script>
+  // Start in login by default
     let isLogin = true;
+  
+    // Check if Flask wants signup first
+    // Render a JS boolean directly to avoid breaking the JS parser with templating tags
+    isLogin = {{ 'false' if default_signup else 'true' }};
 
-    function handleAuth() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value.trim();
-      const message = document.getElementById("message");
+    // Immediately set the form display correctly on page load
+    document.addEventListener("DOMContentLoaded", () => {
+    if (!isLogin) {
+      document.getElementById("form-title").textContent = "Create Your CropIQ Account";
+      document.querySelector(".auth-box button").textContent = "Sign Up";
+      document.getElementById("toggleText").textContent = "Already have an account? Login";
+      document.getElementById("name").style.display = "block";
+      document.getElementById("surname").style.display = "block";
+      document.getElementById("confirm-password").style.display = "block";
+    }
+  });
 
-      if (!email || !password) {
-        message.style.color = 'red';
-        message.textContent = "⚠️ Please enter both email and password.";
-        return;
-      }
+  function handleAuth() {
+    const name = document.getElementById("name").value.trim();
+    const surname = document.getElementById("surname").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const confirmPassword = document.getElementById("confirm-password").value.trim();
+    const message = document.getElementById("message");
 
-      if (isLogin) {
-        auth.signInWithEmailAndPassword(email, password)
-          .then(userCredential => userCredential.user.getIdToken())
-          .then(idToken => {
-            return fetch("/login", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ idToken })
-            });
-          })
-          .then(res => {
-            if (res.ok) {
-              message.style.color = 'green';
-              message.textContent = "🎉 Welcome back! You’ve successfully logged in.";
-              setTimeout(() => window.location.href = "/index", 1200);
-            } else {
-              throw new Error("Session creation failed. Try again.");
-            }
-          })
-          .catch(err => {
-            message.style.color = 'red';
-            if (err.code === 'auth/user-not-found') {
-              message.textContent = "⚠️ No account found with this email. Please sign up first.";
-            } else if (err.code === 'auth/wrong-password') {
-              message.textContent = "⚠️ Incorrect password. Please try again.";
-            } else if (err.code === 'auth/invalid-email') {
-              message.textContent = "⚠️ Please enter a valid email address.";
-            } else if (err.code === 'auth/invalid-credential') {
-              message.textContent = "⚠️ Login failed. Try again or sign up.";
-            } else {
-              message.textContent = "❌ " + err.message;
-            }
-          });
-      } else {
-        auth.createUserWithEmailAndPassword(email, password)
-          .then(() => {
-            message.style.color = 'green';
-            message.textContent = "🎉 Your account has been created successfully!";
-          })
-          .catch(err => {
-            message.style.color = 'red';
-            if (err.code === 'auth/email-already-in-use') {
-              message.textContent = "⚠️ This email is already registered. Try logging in instead.";
-            } else if (err.code === 'auth/weak-password') {
-              message.textContent = "⚠️ Password must be at least 6 characters.";
-            } else if (err.code === 'auth/invalid-email') {
-              message.textContent = "⚠️ Please enter a valid email address.";
-            } else {
-              message.textContent = "❌ " + err.message;
-            }
-          });
-      }
+    if (!email || !password || (!isLogin && (!name || !surname || !confirmPassword))) {
+      message.style.color = 'red';
+      message.textContent = "⚠️ Please fill in all required fields.";
+      return;
     }
 
-    document.getElementById("toggleText").addEventListener("click", () => {
-      isLogin = !isLogin;
-      document.getElementById("form-title").textContent = isLogin
-        ? "Login to CropIQ"
-        : "Create Your CropIQ Account";
-      document.querySelector(".auth-box button").textContent = isLogin
-        ? "Login"
-        : "Sign Up";
-      document.getElementById("toggleText").textContent = isLogin
-        ? "Don't have an account? Sign up"
-        : "Already have an account? Login";
-      document.getElementById("message").textContent = "";
-    });
-  </script>
+    if (!isLogin && password !== confirmPassword) {
+      message.style.color = 'red';
+      message.textContent = "⚠️ Passwords do not match.";
+      return;
+    }
+
+    if (isLogin) {
+      auth.signInWithEmailAndPassword(email, password)
+        .then(userCredential => userCredential.user.getIdToken())
+        .then(idToken => fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken })
+        }))
+        .then(res => {
+          if (res.ok) {
+            message.style.color = 'green';
+            message.textContent = "🎉 Welcome back! Logging you in...";
+            setTimeout(() => window.location.href = "/index", 1200);
+          } else { throw new Error("Session creation failed."); }
+        })
+        .catch(err => {
+          message.style.color = 'red';
+          if (err.code === 'auth/user-not-found') message.textContent = "⚠️ No account found. Please sign up first.";
+          else if (err.code === 'auth/wrong-password') message.textContent = "⚠️ Incorrect password.";
+          else if (err.code === 'auth/invalid-email') message.textContent = "⚠️ Invalid email.";
+          else message.textContent = "❌ " + err.message;
+        });
+    } else {
+      auth.createUserWithEmailAndPassword(email, password)
+        .then(userCredential => userCredential.user.getIdToken())
+        .then(idToken => fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken, name, surname })
+        }))
+        .then(res => {
+          if (res.ok) {
+            message.style.color = 'green';
+            message.textContent = "🎉 Account created! Logging you in...";
+            setTimeout(() => window.location.href = "/index", 1200);
+          } else { throw new Error("Session creation failed."); }
+        })
+        .catch(err => {
+          message.style.color = 'red';
+          if (err.code === 'auth/email-already-in-use') message.textContent = "⚠️ Email already registered.";
+          else if (err.code === 'auth/weak-password') message.textContent = "⚠️ Password must be at least 6 characters.";
+          else if (err.code === 'auth/invalid-email') message.textContent = "⚠️ Invalid email.";
+          else message.textContent = "❌ " + err.message;
+        });
+    }
+  }
+
+  document.getElementById("toggleText").addEventListener("click", () => {
+    isLogin = !isLogin;
+
+    document.getElementById("form-title").textContent = isLogin
+      ? "Login to CropIQ"
+      : "Create Your CropIQ Account";
+
+    document.querySelector(".auth-box button").textContent = isLogin
+      ? "Login"
+      : "Sign Up";
+
+    document.getElementById("toggleText").textContent = isLogin
+      ? "Don't have an account? Sign up"
+      : "Already have an account? Login";
+
+    document.getElementById("name").style.display = isLogin ? "none" : "block";
+    document.getElementById("surname").style.display = isLogin ? "none" : "block";
+    document.getElementById("confirm-password").style.display = isLogin ? "none" : "block";
+
+    document.getElementById("message").textContent = "";
+  });
+</script>
 </body>
 </html>

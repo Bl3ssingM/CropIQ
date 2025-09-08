@@ -35,8 +35,39 @@ def splash_screen():
 
 @app.route("/auth", methods=["GET"])
 def home():
-    return render_template("auth.html")
+    # Default to signup mode by passing a flag
+    return render_template("auth.html", default_signup=True)
 
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "GET":
+        return render_template("register.html")
+
+    data = request.get_json()
+    email = data.get("email")
+    password = data.get("password")
+    name = data.get("name")
+    surname = data.get("surname")
+
+    if not email or not password or not name or not surname:
+        return jsonify({'status': 'error', 'message': 'All fields are required.'}), 400
+
+    try:
+    # Create user in Firebase with display name
+        user = firebase_auth.create_user(
+        email=email,
+        password=password,
+        display_name=f"{name} {surname}"
+    )
+        # Save extra user info in Firestore
+        db.collection("users").document(user.uid).set({
+            "name": f"{name} {surname}",
+            "email": email
+        })
+        return jsonify({'status': 'success', 'message': 'User registered successfully.'}), 200
+
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 400
 
 from flask import request, session, jsonify
 from firebase_admin import auth as firebase_auth
@@ -50,20 +81,29 @@ def firebase_login():
         return jsonify({'error': 'Missing ID token'}), 400
 
     try:
-        # Verify the ID token and extract user info
+        # Verify token
         decoded_token = firebase_auth.verify_id_token(id_token)
-        uid = decoded_token.get('uid')
+        uid = decoded_token['uid']      # <- Make sure you assign uid
         email = decoded_token.get('email')
 
-        # Store in Flask session
+        # Fetch from Firestore
+        user_doc = db.collection("users").document(uid).get()
+        user_data = user_doc.to_dict() if user_doc.exists else {}
+
+        # Fall back to Firebase display name
+        if not user_data.get("name"):
+            user_record = firebase_auth.get_user(uid)
+            user_data["name"] = user_record.display_name or "Unknown User"
+
+        # Save to session
         session['user_uid'] = uid
         session['user_email'] = email
+        session['user_name'] = user_data.get("name", "")
 
         return jsonify({'status': 'success', 'message': 'User authenticated'}), 200
 
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 401
-
 
 @app.route("/logout")
 def logout():
@@ -88,9 +128,10 @@ def training():
 def account():
     if "user_email" not in session:
         return redirect(url_for("home"))
+
     user = {
-        'name': 'John Doe',
-        'email': 'john@example.com',
+        'name': session.get("user_name", "Unknown User"),
+        'email': session.get("user_email", "unknown@example.com"),
         'role': 'Farmer',
         'subscription': 'Premium'
     }
