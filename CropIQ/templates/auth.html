@@ -61,9 +61,39 @@
     border-radius: 6px;
     cursor: pointer;
     margin-top: 10px;
+    position: relative;
+    overflow: hidden;
   }
 
   .auth-box button:hover { background-color: #246933; }
+
+  .auth-box button.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #ffffff;
+    border-top: 3px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin-left: 8px;
+  }
+
+  .auth-box button.loading {
+    background-color: #2b7a3b;
+    color: transparent;
+    cursor: wait;
+  }
+
+  .auth-box button.loading:hover { background-color: #2b7a3b; }
+
+  @keyframes spin {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+  }
 
   .toggle-section {
     margin-top: 20px;
@@ -149,6 +179,7 @@
   });
 
   function handleAuth() {
+    const button = document.querySelector(".auth-box button");
     const name = document.getElementById("name").value.trim();
     const surname = document.getElementById("surname").value.trim();
     const email = document.getElementById("email").value.trim();
@@ -167,6 +198,9 @@
       message.textContent = "⚠️ Passwords do not match.";
       return;
     }
+
+    // Add loading state
+    button.classList.add("loading");
 
     if (isLogin) {
       auth.signInWithEmailAndPassword(email, password)
@@ -189,6 +223,10 @@
           else if (err.code === 'auth/wrong-password') message.textContent = "⚠️ Incorrect password.";
           else if (err.code === 'auth/invalid-email') message.textContent = "⚠️ Invalid email.";
           else message.textContent = "❌ " + err.message;
+        })
+        .finally(() => {
+          // Remove loading state
+          button.classList.remove("loading");
         });
     } else {
       auth.createUserWithEmailAndPassword(email, password)
@@ -211,6 +249,10 @@
           else if (err.code === 'auth/weak-password') message.textContent = "⚠️ Password must be at least 6 characters.";
           else if (err.code === 'auth/invalid-email') message.textContent = "⚠️ Invalid email.";
           else message.textContent = "❌ " + err.message;
+        })
+        .finally(() => {
+          // Remove loading state
+          button.classList.remove("loading");
         });
     }
   }

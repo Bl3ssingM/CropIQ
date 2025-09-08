@@ -71,6 +71,8 @@ def register():
 
 from flask import request, session, jsonify
 from firebase_admin import auth as firebase_auth
+from flask import request, redirect, render_template
+from flask import flash
 
 @app.route("/login", methods=["POST"])
 def firebase_login():
@@ -136,6 +138,83 @@ def account():
         'subscription': 'Premium'
     }
     return render_template('account.html', user=user)
+
+@app.route('/update-profile', methods=['GET', 'POST'])
+def update_profile():
+    if "user_uid" not in session:
+        flash('Please log in to update your profile.', 'error')
+        return redirect(url_for('home'))
+
+    uid = session['user_uid']
+    
+    # Load current user data from Firestore (more reliable than session alone)
+    try:
+        user_doc = db.collection('users').document(uid).get()
+        if user_doc.exists:
+            user_data = user_doc.to_dict()
+            current_name = user_data.get('name', session.get('user_name', 'Unknown User'))
+            current_email = user_data.get('email', session.get('user_email', 'unknown@example.com'))
+            current_role = user_data.get('role', session.get('user_role', 'Farmer'))
+        else:
+            # Fallback to session if no Firestore doc
+            current_name = session.get('user_name', 'Unknown User')
+            current_email = session.get('user_email', 'unknown@example.com')
+            current_role = session.get('user_role', 'Farmer')
+    except Exception as e:
+        print(f"Error loading user data: {e}")
+        # Fallback
+        current_name = session.get('user_name', 'Unknown User')
+        current_email = session.get('user_email', 'unknown@example.com')
+        current_role = session.get('user_role', 'Farmer')
+
+    user = {
+        'name': current_name,
+        'email': current_email,
+        'role': current_role
+    }
+
+    if request.method == 'POST':
+        name = request.form.get('name').strip()
+        email = request.form.get('email').strip().lower()
+        role = request.form.get('role')
+
+        # Validation
+        if not name or not email or not role:
+            flash('All fields are required.', 'error')
+            return render_template('update_profile.html', user=user)
+
+        valid_roles = ['Farmer', 'Agronomist', 'Researcher']
+        if role not in valid_roles:
+            flash('Invalid role selected.', 'error')
+            return render_template('update_profile.html', user=user)
+
+        try:
+            # Update Firestore
+            db.collection('users').document(uid).set({
+                'name': name,
+                'email': email,
+                'role': role,
+                'lastUpdated': firestore.SERVER_TIMESTAMP
+            }, merge=True)
+
+            # Update Firebase Auth display name
+            firebase_auth.update_user(uid, display_name=name)
+
+            # Update session
+            session['user_name'] = name
+            session['user_email'] = email
+            session['user_role'] = role
+
+            flash('Profile updated successfully!', 'success')
+            return redirect(url_for('account'))
+
+        except Exception as e:
+            flash(f'Error updating profile: {str(e)}', 'error')
+            return render_template('update_profile.html', user=user)
+
+    # GET: Render the form with current data
+    return render_template('update_profile.html', user=user)
+
 
 
 @app.route("/analyze", methods=["POST"])
