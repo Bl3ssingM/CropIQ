@@ -53,12 +53,12 @@ def register():
         return jsonify({'status': 'error', 'message': 'All fields are required.'}), 400
 
     try:
-    # Create user in Firebase with display name
+        # Create user in Firebase with display name
         user = firebase_auth.create_user(
-        email=email,
-        password=password,
-        display_name=f"{name} {surname}"
-    )
+            email=email,
+            password=password,
+            display_name=f"{name} {surname}"
+        )
         # Save extra user info in Firestore
         db.collection("users").document(user.uid).set({
             "name": f"{name} {surname}",
@@ -215,7 +215,122 @@ def update_profile():
     # GET: Render the form with current data
     return render_template('update_profile.html', user=user)
 
+@app.route('/settings', methods=['GET', 'POST'])
+def settings():
+    if "user_uid" not in session:
+        flash('Please log in to access settings.', 'error')
+        return redirect(url_for('home'))
 
+    uid = session['user_uid']
+
+    # Load current user preferences from Firestore
+    try:
+        user_doc = db.collection('users').document(uid).get()
+        if user_doc.exists:
+            user_data = user_doc.to_dict()
+            preferences = user_data.get('preferences', {
+                'darkmode': session.get('darkmode', 'disabled'),
+                'language': user_data.get('language', 'en'),
+                'crop_types': user_data.get('crop_types', ['wheat', 'corn', 'soy']),
+                'notifications': user_data.get('notifications', {'email': True, 'sms': False})
+            })
+        else:
+            preferences = {
+                'darkmode': session.get('darkmode', 'disabled'),
+                'language': 'en',
+                'crop_types': ['wheat', 'corn', 'soy'],
+                'notifications': {'email': True, 'sms': False}
+            }
+    except Exception as e:
+        print(f"Error loading user preferences: {e}")
+        preferences = {
+            'darkmode': session.get('darkmode', 'disabled'),
+            'language': 'en',
+            'crop_types': ['wheat', 'corn', 'soy'],
+            'notifications': {'email': True, 'sms': False}
+        }
+
+    user = {
+        'name': session.get('user_name', 'Unknown User'),
+        'email': session.get('user_email', 'unknown@example.com'),
+        'preferences': preferences
+    }
+
+    if request.method == 'POST':
+        darkmode = request.form.get('darkmode', 'disabled')
+        language = request.form.get('language', 'en')
+        crop_types = request.form.getlist('crop_types') or ['wheat', 'corn', 'soy']
+        notifications = {
+            'email': 'notify-email' in request.form,
+            'sms': 'notify-sms' in request.form
+        }
+
+        try:
+            # Update Firestore with preferences
+            db.collection('users').document(uid).set({
+                'preferences': {
+                    'darkmode': darkmode,
+                    'language': language,
+                    'crop_types': crop_types,
+                    'notifications': notifications
+                },
+                'lastUpdated': firestore.SERVER_TIMESTAMP
+            }, merge=True)
+
+            # Update session
+            session['darkmode'] = darkmode
+            session['language'] = language
+            session['crop_types'] = crop_types
+            session['notifications'] = notifications
+
+            flash('Preferences saved successfully!', 'success')
+            return redirect(url_for('settings'))
+
+        except Exception as e:
+            flash(f'Error saving preferences: {str(e)}', 'error')
+            return render_template('settings.html', user=user)
+
+    # GET: Render the settings page with current preferences
+    return render_template('settings.html', user=user)
+
+@app.route('/api/save-preferences', methods=['POST'])
+def save_preferences():
+    if "user_uid" not in session:
+        return jsonify({'status': 'error', 'message': 'Please log in to save preferences.'}), 401
+
+    uid = session['user_uid']
+    data = request.get_json()
+
+    if not data:
+        return jsonify({'status': 'error', 'message': 'No data provided.'}), 400
+
+    darkmode = data.get('darkmode', 'disabled')
+    language = data.get('language', 'en')
+    crop_types = data.get('crop_types', ['wheat', 'corn', 'soy'])
+    notifications = data.get('notifications', {'email': True, 'sms': False})
+
+    try:
+        # Update Firestore
+        db.collection('users').document(uid).set({
+            'preferences': {
+                'darkmode': darkmode,
+                'language': language,
+                'crop_types': crop_types,
+                'notifications': notifications
+            },
+            'lastUpdated': firestore.SERVER_TIMESTAMP
+        }, merge=True)
+
+        # Update session
+        session['darkmode'] = darkmode
+        session['language'] = language
+        session['crop_types'] = crop_types
+        session['notifications'] = notifications
+
+        return jsonify({'status': 'success', 'message': 'Preferences saved successfully!'}), 200
+
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': f'Error saving preferences: {str(e)}'}), 500
 
 @app.route("/analyze", methods=["POST"])
 def analyze():
@@ -312,7 +427,6 @@ def result():
 
     return render_template("result.html", result=result_html, image_filename=image_filename)
 
-
 @app.route("/uploads/<filename>")
 def uploaded_file(filename):
     return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
@@ -359,9 +473,6 @@ def chat_about_result():
         "- Add emojis to make the reply more friendly 😊\n"
         "- Keep responses simple and minimal, but not too minimal — don’t overwhelm the user"
     )
-
-
-
 
     chat_history = session.get("chat_history", [])
 
@@ -454,7 +565,6 @@ def get_tip():
         print("🔥 Error in /api/tip:", e)
         return jsonify({"tip": "⚠️ Unable to fetch tip."}), 500
 
-
 from datetime import datetime, timezone
 import requests 
 
@@ -476,7 +586,6 @@ def generate_farming_tip(user_email):
             "then provide the tip text without any other bold formatting. Keep the tip short and practical."
         )
 
-
     gemini_payload = {
         "contents": [{
             "parts": [
@@ -493,7 +602,6 @@ def generate_farming_tip(user_email):
     except Exception as e:
         print("⚠️ Gemini API Error:", e)
         return "Unable to fetch tip at the moment."
-
 
 @app.route("/dashboard")
 def dashboard():
@@ -613,6 +721,30 @@ def history():
         })
 
     return render_template("history.html", analyses=analyses)
+
+@app.route("/toggle-darkmode", methods=["POST"])
+def toggle_darkmode():
+    if "user_uid" not in session:
+        return jsonify({'status': 'error', 'message': 'Please log in to toggle dark mode.'}), 401
+
+    uid = session['user_uid']
+    data = request.get_json()
+    darkmode = data.get('darkmode', 'disabled')
+
+    try:
+        # Update Firestore
+        db.collection('users').document(uid).set({
+            'preferences': {'darkmode': darkmode},
+            'lastUpdated': firestore.SERVER_TIMESTAMP
+        }, merge=True)
+
+        # Update session
+        session['darkmode'] = darkmode
+
+        return jsonify({'status': 'success', 'message': 'Dark mode toggled successfully!'}), 200
+
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': f'Error toggling dark mode: {str(e)}'}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
