@@ -1,0 +1,152 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CropIQ - Video Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Dark mode detection -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (localStorage.getItem('darkmode') === 'enabled') {
+        document.body.classList.add('dark');
+      }
+    });
+  </script>
+
+  <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
+
+  <style>
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: var(--header-bg, #f5f5f5);
+      border-bottom: 1px solid #ddd;
+    }
+
+    .logo {
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    nav a {
+      margin: 0 10px;
+      text-decoration: none;
+    }
+
+    main {
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .video-card {
+      margin-bottom: 20px;
+    }
+  </style>
+  <script>
+    // Sidebar toggle logic
+    function toggleSidebar() {
+      document.getElementById('sidebar').style.display = 'block';
+      document.getElementById('overlay').style.display = 'block';
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+    }
+    // Optional: Sync dark mode toggle between desktop and mobile
+    document.addEventListener("DOMContentLoaded", function() {
+      const desktopToggle = document.getElementById('darkmode-toggle');
+      const mobileToggle = document.getElementById('darkmode-toggle-sidebar-mobile-2');
+      if (desktopToggle && mobileToggle) {
+        desktopToggle.addEventListener('change', () => {
+          mobileToggle.checked = desktopToggle.checked;
+        });
+        mobileToggle.addEventListener('change', () => {
+          desktopToggle.checked = mobileToggle.checked;
+        });
+      }
+    });
+  </script>
+</head>
+<body>
+  <!-- 🔹 Main header -->
+  <header>
+    <div class="logo">🌿 CropIQ</div>
+    <div class="hamburger" onclick="toggleSidebar()">☰</div>
+
+    <div class="dark-toggle-container" style="margin-top: 8px;">
+      <input type="checkbox" id="darkmode-toggle-sidebar-mobile-2" title="Toggle dark mode" />
+      <label for="darkmode-toggle-sidebar-mobile-2" class="dark-toggle-label">
+        <!-- sun + moon SVGs -->
+      </label>
+    </div>
+
+      <div class="dark-toggle-container">
+        <input type="checkbox" id="darkmode-toggle" title="Toggle dark mode" />
+        <label for="darkmode-toggle" class="dark-toggle-label">
+          <!-- sun + moon SVGs (kept from your version) -->
+        </label>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 🔹 Sidebar (mobile nav) -->
+  <div id="sidebar" class="sidebar">
+    <a href="/index">Home</a>
+    <a href="#">Diagnostics</a>
+    <a href="/training">Training</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/account">Account</a>
+    <a href="/logout">Sign Out</a>
+    <div class="dark-toggle-container" style="margin-top: 8px;">
+      <input type="checkbox" id="darkmode-toggle-sidebar-mobile" title="Toggle dark mode" />
+      <label for="darkmode-toggle-sidebar-mobile" class="dark-toggle-label">
+        <!-- sun + moon SVGs -->
+      </label>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+  <!-- 🔹 Page content -->
+  <main>
+  <h2>🎥 Video Library</h2>
+
+  <!-- Search box -->
+  <div>
+    <input type="text" id="video-search" placeholder="Search for crop training videos...">
+    <button onclick="searchVideos()">Search</button>
+  </div>
+
+ 
+  <!-- Video results will be displayed here -->
+  <div id="video-results"></div>
+</main>
+  <!-- 🔹 Script for YouTube search -->
+  <script>
+    async function searchVideos() {
+      const query = document.getElementById("video-search").value;
+      const response = await fetch(`/youtube_search?query=${encodeURIComponent(query)}`);
+      const videos = await response.json();
+
+      let html = "";
+      videos.forEach(video => {
+        html += `
+          <div class="video-card">
+            <h3>${video.title}</h3>
+            <iframe width="400" height="250"
+                    src="https://www.youtube.com/embed/${video.video_id}"
+                    frameborder="0" allowfullscreen>
+            </iframe>
+          </div>
+        `;
+      });
+      document.getElementById("video-results").innerHTML = html;
+    }
+  </script>
+</body>
+</html>

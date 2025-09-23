@@ -2,6 +2,39 @@ import os
 import base64
 import requests
 import markdown
+
+def youtube_search(query, max_results=5):
+    api_key = os.getenv("YOUTUBE_API_KEY")
+    url = "https://www.googleapis.com/youtube/v3/search"
+
+    params = {
+        "part": "snippet",
+        "q": query,
+        "type": "video",
+        "maxResults": max_results,
+        "key": api_key
+    }
+
+    response = requests.get(url, params=params)
+    if response.status_code == 200:
+        items = response.json().get("items", [])
+        results = []
+        for item in items:
+            video_id = item["id"]["videoId"]
+            title = item["snippet"]["title"]
+            thumbnail = item["snippet"]["thumbnails"]["medium"]["url"]
+            results.append({
+                "title": title,
+                "video_id": video_id,
+                "thumbnail": thumbnail,
+                "url": f"https://www.youtube.com/watch?v={video_id}"
+            })
+        return results
+    else:
+        print("YouTube API error:", response.text)
+        return []
+    
+
 from flask import (
     Flask, render_template, request,
     redirect, url_for, session, send_from_directory, jsonify
@@ -13,6 +46,7 @@ import firebase_admin
 from firebase_admin import credentials, auth as firebase_auth
 from firebase_admin import firestore
 load_dotenv()
+
 
 # Flask setup
 app = Flask(__name__)
@@ -411,7 +445,14 @@ def analyze():
     session["analysis_result"] = result
     session["uploaded_image"] = filename
     session.pop("chat_history", None)
+    session["last_diagnosis"] = result
+
     return redirect(url_for("result"))
+
+#if the user ran “🛡️ Pest & Disease Detection”, they’ll land on the Visual Library with pest-related tutorials
+    return redirect(url_for("video_library", q=task))
+
+
 
 @app.route("/result")
 def result():
@@ -644,7 +685,7 @@ def dashboard():
                 if hasattr(last_generated, 'to_datetime'):
                     last_generated = last_generated.to_datetime()
 
-                if last_generated is None or (now - last_generated).total_seconds() > 60:
+                if last_generated is None or (now - last_generated).total_seconds() > 30:
                     print("🔄 Tip is old or missing — generating new one.")
                     tip = generate_farming_tip(user_email)
                     tip_doc_ref.set({
@@ -721,6 +762,83 @@ def history():
         })
 
     return render_template("history.html", analyses=analyses)
+import requests
+
+# Replace with your actual key
+YOUTUBE_API_KEY = "YOUR_YOUTUBE_API_KEY"
+
+def fetch_youtube_videos(query, max_results=5):
+    """Fetch YouTube videos from the YouTube Data API v3."""
+    url = "https://www.googleapis.com/youtube/v3/search"
+    params = {
+        "part": "snippet",
+        "q": query,
+        "type": "video",
+        "key": YOUTUBE_API_KEY,
+        "maxResults": max_results
+    }
+
+    try:
+        response = requests.get(url, params=params)
+        response.raise_for_status()
+        data = response.json()
+    except Exception as e:
+        print(f"⚠️ YouTube API error: {e}")
+        return []
+
+    videos = []
+    for item in data.get("items", []):
+        videos.append({
+            "title": item["snippet"]["title"],
+            "videoId": item["id"]["videoId"],
+            "thumbnail": item["snippet"]["thumbnails"]["high"]["url"]
+        })
+
+    return videos
+
+
+@app.route("/video-library",methods=["GET","POST"])
+def video_library():
+    diagnosis = session.get("last_diagnosis", None)
+
+    if diagnosis:
+        videos = fetch_youtube_videos(diagnosis)
+    else:
+        videos = fetch_youtube_videos("crop farming tips")
+
+    return render_template("video_library.html", videos=videos, diagnosis=diagnosis)
+
+# app.py
+
+from flask import Flask, request, jsonify
+from youtube_utils import perform_youtube_search
+
+@app.route('/youtube_search')
+def youtube_search_route():
+    query = request.args.get('query')
+    if not query:
+        return jsonify({"error": "Missing query parameter"}), 400
+
+    results = perform_youtube_search(query)
+    return jsonify(results)
+
+@app.route("/resources")
+def resource_center():
+    if "user_email" not in session:
+        return redirect(url_for("home"))
+
+    # Predefined docs (could later move to Firestore)
+    documents = [
+        {"title": "Soil Health Guide", "url": "/static/docs/soil_health.pdf"},
+        {"title": "Weed Management Handbook", "url": "/static/docs/weed_management.pdf"},
+    ]
+
+    # Predefined sustainability search
+    videos = youtube_search("sustainable agriculture practices")
+
+    return render_template("resources.html", documents=documents, videos=videos)
+
+
 
 @app.route("/toggle-darkmode", methods=["POST"])
 def toggle_darkmode():

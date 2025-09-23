@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CropIQ - Resource Center</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
+  <style>
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: var(--header-bg, #f5f5f5);
+      border-bottom: 1px solid #ddd;
+    }
+    .logo {
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    nav a {
+      margin: 0 10px;
+      text-decoration: none;
+    }
+    main {
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .resource-card {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 🔹 Main header -->
+  <header>
+    <div class="logo">🌿 CropIQ</div>
+    <div class="hamburger" onclick="toggleSidebar()">☰</div>
+
+    <nav class="desktop-nav">
+      <a href="/index">Home</a>
+      <a href="/training">Training</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/account">Account</a>
+      <a href="/logout">Sign Out</a>
+
+      <div class="dark-toggle-container">
+        <input type="checkbox" id="darkmode-toggle" title="Toggle dark mode" />
+        <label for="darkmode-toggle" class="dark-toggle-label">Toggle dark mode</label>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 🔹 Sidebar (mobile nav) -->
+  <div id="sidebar" class="sidebar">
+    <a href="/index">Home</a>
+    <a href="#">Diagnostics</a>
+    <a href="/training">Training</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/account">Account</a>
+    <a href="/logout">Sign Out</a>
+    <div class="dark-toggle-container" style="margin-top: 8px;">
+      <input type="checkbox" id="darkmode-toggle-sidebar" title="Toggle dark mode" />
+      <label for="darkmode-toggle-sidebar" class="dark-toggle-label">Toggle dark mode</label>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+  <!-- 🔹 Page content -->
+  <main>
+    <h2>📘 Resource Center</h2>
+
+    <button onclick="loadResources()">Load Resources</button>
+    <div id="resources"></div>
+  </main>
+
+  <!-- 🔹 Script to load resources -->
+  <script>
+    async function loadResources() {
+      const response = await fetch("/resources");
+      const resources = await response.json();
+
+      let html = "";
+      resources.forEach(r => {
+        if (r.file) {
+          html += `<div class="resource-card"><p><a href="${r.file}" target="_blank">📄 ${r.title}</a></p></div>`;
+        }
+        if (r.video) {
+          html += `
+            <div class="resource-card">
+              <p>${r.title}</p>
+              <iframe width="400" height="250"
+                      src="${r.video}"
+                      frameborder="0" allowfullscreen></iframe>
+            </div>
+          `;
+        }
+      });
+      document.getElementById("resources").innerHTML = html;
+    }
+
+    // ✅ Apply dark mode if enabled
+    document.addEventListener("DOMContentLoaded", () => {
+      if (localStorage.getItem("darkmode") === "enabled") {
+        document.body.classList.add("dark");
+      }
+    });
+  </script>
+</body>
+</html>
