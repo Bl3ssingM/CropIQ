@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('language', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ _('Diagnostics') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <div class="logo">CropIQ</div>
+    <nav><a href="/dashboard">← {{ _('Back to Dashboard') }}</a></nav>
+</header>
+
+<div class="container">
+    <h1>🧪 {{ _('Diagnostics') }}</h1>
+
+    <!-- Soil Analyses -->
+    <div class="section">
+        <h2>{{ _('Soil Analyses') }}</h2>
+        {% if soil_analyses %}
+            {% for analysis in soil_analyses %}
+                <div class="card analysis-card">
+                    <p><strong>{{ _('Name:') }}</strong> {{ analysis.name }}</p>
+                    <p><strong>{{ _('Result:') }}</strong> {{ analysis.result | safe }}</p>
+                    <form action="{{ url_for('delete_analysis', analysis_id=analysis.id) }}" method="POST">
+                        <button class="delete-btn">{{ _('Delete') }}</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>{{ _('No soil analyses found.') }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Plant Analyses -->
+    <div class="section">
+        <h2>{{ _('Plant Analyses') }}</h2>
+        {% if plant_analyses %}
+            {% for analysis in plant_analyses %}
+                <div class="card analysis-card">
+                    <p><strong>{{ _('Name:') }}</strong> {{ analysis.name }}</p>
+                    <p><strong>{{ _('Result:') }}</strong> {{ analysis.result | safe }}</p>
+                    <form action="{{ url_for('delete_analysis', analysis_id=analysis.id) }}" method="POST">
+                        <button class="delete-btn">{{ _('Delete') }}</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>{{ _('No plant analyses found.') }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Weed Analyses -->
+    <div class="section">
+        <h2>{{ _('Weed Analyses') }}</h2>
+        {% if weed_analyses %}
+            {% for analysis in weed_analyses %}
+                <div class="card analysis-card">
+                    <p><strong>{{ _('Name:') }}</strong> {{ analysis.name }}</p>
+                    <p><strong>{{ _('Result:') }}</strong> {{ analysis.result | safe }}</p>
+                    <form action="{{ url_for('delete_analysis', analysis_id=analysis.id) }}" method="POST">
+                        <button class="delete-btn">{{ _('Delete') }}</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>{{ _('No weed analyses found.') }}</p>
+        {% endif %}
+    </div>
+
+</div>
+</body>
+</html>

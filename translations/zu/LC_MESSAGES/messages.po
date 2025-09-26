@@ -1,0 +1,777 @@
+# Zulu translations for PROJECT.
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2025-09-20 21:12+0200\n"
+"PO-Revision-Date: 2025-09-20 21:13+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zu\n"
+"Language-Team: zu <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: app.py:234
+msgid "Preferences updated successfully!"
+msgstr "Izilungiselelo zibuyekeziwe ngempumelelo!"
+
+#: app.py:398
+msgid "Please log in to access settings."
+msgstr "Sicela ungene ukuze ufinyelele izilungiselelo."
+
+#: app.py:455
+msgid "Preferences saved successfully!"
+msgstr "Izilungiselelo zigcinwe ngempumelelo!"
+
+#: app.py:458
+msgid "Error saving preferences: "
+msgstr "Iphutha ekugcineni izilungiselelo: "
+
+#: templates/account.html:5 templates/account.html:67
+msgid "My Account"
+msgstr "I-Akhawunti Yami"
+
+#: templates/account.html:34 templates/account.html:50
+#: templates/settings.html:32 templates/settings.html:49
+msgid "Home"
+msgstr "Ikhaya"
+
+#: templates/account.html:35 templates/account.html:52
+#: templates/settings.html:33 templates/settings.html:50
+msgid "Training"
+msgstr "Ukufunda"
+
+#: templates/account.html:36 templates/account.html:53
+#: templates/settings.html:34 templates/settings.html:51
+msgid "Dashboard"
+msgstr "Ibhodi"
+
+#: templates/account.html:37 templates/account.html:54
+#: templates/settings.html:35 templates/settings.html:52
+msgid "Account"
+msgstr "Akhawunti"
+
+#: templates/account.html:38 templates/account.html:55
+#: templates/settings.html:36 templates/settings.html:53
+msgid "Sign Out"
+msgstr "Phuma"
+
+#: templates/account.html:51
+msgid "Diagnostics"
+msgstr "Ukuhlola"
+
+#: templates/account.html:70
+msgid "Account Overview"
+msgstr "Ukubuka i-Akhawunti"
+
+#: templates/account.html:71
+msgid "Name"
+msgstr "Igama"
+
+#: templates/account.html:72
+msgid "Email"
+msgstr "I-imeyili"
+
+#: templates/account.html:73
+msgid "Role"
+msgstr "Indima"
+
+#: templates/account.html:73
+msgid "Farmer"
+msgstr "Umgcimi"
+
+#: templates/account.html:74
+msgid "Subscription"
+msgstr "Ukubhalisela"
+
+#: templates/account.html:74
+msgid "Free"
+msgstr "Mahhala"
+
+#: templates/account.html:79
+msgid "Update Profile"
+msgstr "Buyekeza Iphrofayela"
+
+#: templates/account.html:80
+msgid "Edit your personal and contact information."
+msgstr "Hlela ulwazi lwakho lomuntu siqu nolokuxhumana."
+
+#: templates/account.html:83
+msgid "Change Password"
+msgstr "Shintsha Iphasiwedi"
+
+#: templates/account.html:84
+msgid "Update your password for enhanced security."
+msgstr "Buyekeza iphasiwedi yakho ukuze ukhuphule ukuphepha."
+
+#: templates/account.html:87
+msgid "Usage History"
+msgstr "Umlando Wokusetshenziswa"
+
+#: templates/account.html:88
+msgid "See your recent crop analyses and uploads."
+msgstr "Bheka ukuhlaziywa kwakamuva kwezitshalo zakho nokulayishwa."
+
+#: templates/account.html:91 templates/settings.html:64
+msgid "Preferences"
+msgstr "Izilungiselelo"
+
+#: templates/account.html:92
+msgid "Set your preferred language, crop types, and notifications."
+msgstr "Setha ulimi olukhethwayo, izinhlobo zezithombo, nezaziso."
+
+#: templates/settings.html:5
+msgid "CropIQ - Preferences"
+msgstr "CropIQ - Izilungiselelo"
+
+#: templates/settings.html:85
+msgid "Enable Dark Mode"
+msgstr "Vula Imodi Emnyama"
+
+#: templates/settings.html:91
+msgid "Preferred Language"
+msgstr "Ulimi Olukhethwayo"
+
+#: templates/settings.html:101
+msgid "Crop Types"
+msgstr "Izinhlobo Zezitshalo"
+
+#: templates/settings.html:112
+msgid "Notifications"
+msgstr "Izaziso"
+
+#: templates/settings.html:115
+msgid "Email Notifications"
+msgstr "Izaziso Ze-imeyili"
+
+#: templates/settings.html:119
+msgid "SMS Notifications"
+msgstr "Izaziso Ze-SMS"
+
+#: templates/settings.html:124
+msgid "Save Preferences"
+msgstr "Londoloza Izilungiselelo"
+
+#: templates/settings.html:125
+msgid "Cancel"
+msgstr "Khansela"
+
+#: templates/change_password.html:5
+msgid "CropIQ - Change Password"
+msgstr "CropIQ - Shintsha Iphasiwedi"
+
+#: templates/change_password.html:20
+msgid "Current Password"
+msgstr "Iphasiwedi Yamanje"
+
+#: templates/change_password.html:21
+msgid "Enter current password"
+msgstr "Faka iphasiwedi yamanje"
+
+#: templates/change_password.html:25
+msgid "New Password"
+msgstr "Iphasiwedi Entsha"
+
+#: templates/change_password.html:26
+msgid "New password (min 6 chars)"
+msgstr "Iphasiwedi entsha (okungenani izinhlamvu ezi-6)"
+
+#: templates/change_password.html:30
+msgid "Confirm New Password"
+msgstr "Qinisekisa Iphasiwedi Entsha"
+
+#: templates/change_password.html:31
+msgid "Confirm new password"
+msgstr "Qinisekisa iphasiwedi entsha"
+
+#: templates/change_password.html:35
+msgid "Update Password"
+msgstr "Buyekeza Iphasiwedi"
+
+#: templates/change_password.html:36
+msgid "Cancel"
+msgstr "Khansela"
+
+#: templates/change_password.html:40
+msgid "New password and confirmation do not match."
+msgstr "Iphasiwedi entsha nokuvumelanisa akuhambisani."
+
+#: templates/change_password.html:44
+msgid "New password must be at least 6 characters."
+msgstr "Iphasiwedi entsha kumele ibe nezincwadi ezi-6 okungenani."
+
+#: templates/dashboard.html:13
+msgid "CropIQ Dashboard"
+msgstr "I-Dashboard ye-CropIQ"
+
+#: templates/dashboard.html:76
+msgid "Home"
+msgstr "Ikhaya"
+
+#: templates/dashboard.html:77
+msgid "Training"
+msgstr "Ukufunda"
+
+#: templates/dashboard.html:78
+msgid "Dashboard"
+msgstr "Ibhodi"
+
+#: templates/dashboard.html:79
+msgid "Account"
+msgstr "Akhawunti"
+
+#: templates/dashboard.html:80
+msgid "Sign Out"
+msgstr "Phuma"
+
+#: templates/dashboard.html:121
+msgid "Welcome back, Farmer!"
+msgstr "Siyakwamukela futhi, Mgcimi!"
+
+#: templates/dashboard.html:125
+msgid "Upload New Image"
+msgstr "Layisha Isithombe Esisha"
+
+#: templates/dashboard.html:126
+msgid "Training Hub"
+msgstr "Isikhungo Sokuqeqesha"
+
+#: templates/dashboard.html:127
+msgid "All Time Results"
+msgstr "Imiphumela Yonke Isikhathi"
+
+#: templates/dashboard.html:130
+msgid "Daily tips:"
+msgstr "Amathiphu Wansuku Zonke:"
+
+#: templates/dashboard.html:137
+msgid "No tip available yet. Upload an image to get personalized advice!"
+msgstr "Akukakatholakali ithiphu. Layisha isithombe ukuze uthole izeluleko ezenzelwe wena!"
+
+#: templates/dashboard.html:143
+msgid "Recent Analyses"
+msgstr "Ukuhlaziywa Kwakamuva"
+
+#: templates/dashboard.html:149
+msgid "Analysis Image"
+msgstr "Isithombe Sokuhlaziya"
+
+#: templates/dashboard.html:150
+msgid "Unknown"
+msgstr "Akaziwa"
+
+#: templates/dashboard.html:155
+msgid "No analyses found yet. Start by uploading a new image."
+msgstr "Akukho kuhlaziywa okutholakale okwamanje. Qala ngokulayisha isithombe esisha."
+
+#: templates/diagnostics.html:5
+msgid "Diagnostics"
+msgstr "Ukuhlola"
+
+#: templates/diagnostics.html:7
+msgid "Back to Dashboard"
+msgstr "Buyela kuDashboard"
+
+#: templates/diagnostics.html:11
+msgid "Soil Analyses"
+msgstr "Ukuhlaziywa Komhlabathi"
+
+#: templates/diagnostics.html:22
+msgid "Name:"
+msgstr "Igama:"
+
+#: templates/diagnostics.html:23
+msgid "Result:"
+msgstr "Umphumela:"
+
+#: templates/diagnostics.html:25
+msgid "Delete"
+msgstr "Susa"
+
+#: templates/diagnostics.html:28
+msgid "No soil analyses found."
+msgstr "Akukho ukuhlaziywa komhlabathi okutholakale."
+
+#: templates/diagnostics.html:32
+msgid "Plant Analyses"
+msgstr "Ukuhlaziywa Kwezithombo"
+
+#: templates/diagnostics.html:43
+msgid "No plant analyses found."
+msgstr "Akukho ukuhlaziywa kwezithombo okutholakale."
+
+#: templates/diagnostics.html:47
+msgid "Weed Analyses"
+msgstr "Ukuhlaziywa Kwezitshalo Ezingafuneki"
+
+#: templates/diagnostics.html:58
+msgid "No weed analyses found."
+msgstr "Akukho ukuhlaziywa kwezitshalo ezingafuneki okutholakale."
+
+#: templates/history.html:7
+msgid "Past Results"
+msgstr "Imiphumela Edlule"
+
+#: templates/history.html:15
+msgid "Back to Dashboard"
+msgstr "Buyela kuDashboard"
+
+#: templates/history.html:26
+msgid "Analysis Image"
+msgstr "Isithombe Sokuhlaziywa"
+
+#: templates/history.html:27
+msgid "Unknown"
+msgstr "Akaziwa"
+
+#: templates/index.html:6
+msgid "Upload Crop Image"
+msgstr "Layisha Isithombe Somkhiqizo"
+
+#: templates/index.html:20
+msgid "Home"
+msgstr "Ikhaya"
+
+#: templates/index.html:21
+msgid "Training"
+msgstr "Ukuqeqeshwa"
+
+#: templates/index.html:22
+msgid "Dashboard"
+msgstr "Ibhodi Lesikhathi"
+
+#: templates/index.html:23
+msgid "Account"
+msgstr "I-akhawunti"
+
+#: templates/index.html:24
+msgid "Sign Out"
+msgstr "Phuma"
+
+#: templates/index.html:30
+msgid "Diagnostics"
+msgstr "Ukuhlaziywa"
+
+#: templates/index.html:45
+msgid "Drag and drop an image, or"
+msgstr "Hudula bese uphonsa isithombe, noma"
+
+#: templates/index.html:46
+msgid "Browse"
+msgstr "Bheka"
+
+#: templates/index.html:47
+msgid "or"
+msgstr "noma"
+
+#: templates/index.html:48
+msgid "Capture"
+msgstr "Thwebula"
+
+#: templates/index.html:52
+msgid "Pest & Disease Detection"
+msgstr "Ukutholwa Kwezibungu Nezifo"
+
+#: templates/index.html:53
+msgid "Assess crop-health and receive control strategies"
+msgstr "Hlola impilo yesitshalo futhi uthole izindlela zokulawula"
+
+#: templates/index.html:55
+msgid "Weed Management"
+msgstr "Ukuphathwa Kwezihlahla Ezimbi"
+
+#: templates/index.html:56
+msgid "Identify weed species and eco-friendly control methods"
+msgstr "Bona izinhlobo zezihlahla ezimbi nezindlela zokulawula ezihambisana nemvelo"
+
+#: templates/index.html:58
+msgid "Soil Monitoring"
+msgstr "Ukuqapha Umhlabathi"
+
+#: templates/index.html:59
+msgid "Analyze physical properties and improve soil health"
+msgstr "Hlaziya izakhiwo zomhlabathi futhi uthuthukise impilo yawo"
+
+#: templates/index.html:61
+msgid "Training & Knowledge Hub"
+msgstr "Isikhungo Sokuqeqesha Nolwazi"
+
+#: templates/index.html:62
+msgid "Access tutorials, seasonal farming insights, and sustainable practices"
+msgstr "Finyelela izifundo, ukuqonda ukulima kwesizini, nezindlela ezisimeme"
+
+#: templates/result.html:7
+msgid "CropIQ - Analysis Result"
+msgstr "CropIQ - Umphumela Wokuhlaziywa"
+
+#: templates/result.html:15
+msgid "Back to Upload"
+msgstr "Buyela Ekulayisheni"
+
+#: templates/result.html:28
+msgid "Analysis Result"
+msgstr "Umphumela Wokuhlaziywa"
+
+#: templates/result.html:33
+msgid "Uploaded Image"
+msgstr "Isithombe Esilayishiwe"
+
+#: templates/result.html:41
+msgid "Have Questions About This Result?"
+msgstr "Unemibuzo Ngalo Mphumela?"
+
+#: templates/result.html:48
+msgid "Ask a question..."
+msgstr "Buza umbuzo..."
+
+#: templates/result.html:49
+msgid "Send"
+msgstr "Thumela"
+
+#: templates/result.html:95
+msgid "You"
+msgstr "Wena"
+
+#: templates/result.html:118
+msgid "Bot is typing"
+msgstr "I-Bot iyabhala"
+
+#: templates/result.html:137
+msgid "Bot"
+msgstr "I-Bot"
+
+#: templates/result.html:171
+msgid "Bot: Something went wrong. Try again."
+msgstr "I-Bot: Kukhona okungahambanga kahle. Zama futhi."
+
+#: templates/result.html:182
+msgid "Please log in to view results."
+msgstr "Sicela ungene ukuze ubuke imiphumela."
+
+#: templates/result.html:188
+msgid "<p>No analysis result found.</p>"
+msgstr "<p>Awekho imiphumela yokuhlaziywa etholakele.</p>"
+
+#: templates/update_profile.html:23
+msgid "Update Profile"
+msgstr "Buyekeza Iphrofayela"
+
+#: templates/update_profile.html:30
+msgid "Home"
+msgstr "Ikhaya"
+
+#: templates/update_profile.html:31
+msgid "Training"
+msgstr "Ukuqeqeshwa"
+
+#: templates/update_profile.html:32
+msgid "Dashboard"
+msgstr "Ideshibhodi"
+
+#: templates/update_profile.html:33
+msgid "Account"
+msgstr "I-akhawunti"
+
+#: templates/update_profile.html:34
+msgid "Sign Out"
+msgstr "Phuma"
+
+#: templates/update_profile.html:64
+msgid "Full Name"
+msgstr "Igama Eligcwele"
+
+#: templates/update_profile.html:65
+msgid "Enter your full name"
+msgstr "Faka igama lakho eligcwele"
+
+#: templates/update_profile.html:70
+msgid "Email Address"
+msgstr "Ikheli le-imeyili"
+
+#: templates/update_profile.html:71
+msgid "Enter your email"
+msgstr "Faka i-imeyili yakho"
+
+#: templates/update_profile.html:77
+msgid "Role"
+msgstr "Indima"
+
+#: templates/update_profile.html:80
+msgid "Farmer"
+msgstr "Umlimi"
+
+#: templates/update_profile.html:81
+msgid "Agronomist"
+msgstr "Umkhakha Wezolimo"
+
+#: templates/update_profile.html:82
+msgid "Researcher"
+msgstr "Umcwaningi"
+
+#: templates/update_profile.html:88
+msgid "Save Changes"
+msgstr "Gcina Izinguquko"
+
+#: templates/update_profile.html:89
+msgid "Cancel"
+msgstr "Khansela"
+
+#: templates/training.html:xx
+msgid "CropIQ - Training"
+msgstr "CropIQ - Ukuqeqeshwa"
+
+msgid "Home"
+msgstr "Ikhaya"
+
+msgid "Training"
+msgstr "Ukuqeqeshwa"
+
+msgid "Dashboard"
+msgstr "Iphaneli Yolawulo"
+
+msgid "Account"
+msgstr "I-akhawunti"
+
+msgid "Sign Out"
+msgstr "Phuma"
+
+msgid "Training & Knowledge Hub"
+msgstr "Isikhungo Sokufunda Nokwazi"
+
+msgid "Access resources to enhance your crop diagnosis and management skills"
+msgstr "Finyelela izinsiza zokuthuthukisa amakhono akho okuhlonza nokuphatha izitshalo"
+
+msgid "Tutorials"
+msgstr "Izifundo"
+
+msgid "Step-by-step guides for using CropIQ effectively"
+msgstr "Izincwadi ezihamba ngesinyathelo sokusebenzisa i-CropIQ ngempumelelo"
+
+msgid "Video Library"
+msgstr "Umthombo Wezivideo"
+
+msgid "Recommended videos on crop health, weeds, soil & sustainable practices"
+msgstr "Amavidiyo anconyiwe ngezempilo yezitshalo, ukhula, umhlabathi kanye nezindlela ezisimeme"
+
+msgid "Resource Center"
+msgstr "Isikhungo Sezinsiza"
+
+msgid "Download manuals, charts, and farming guides"
+msgstr "Landa izincwadi, amashadi nezincwadi zokufuya"
+
+#: templates/video_library.html:13
+msgid "CropIQ - Video Library"
+msgstr "CropIQ - Ithala Lamavidiyo"
+
+#: templates/video_library.html:27
+msgid "Home"
+msgstr "Ikhaya"
+
+#: templates/video_library.html:28
+msgid "Training"
+msgstr "Ukuqeqeshwa"
+
+#: templates/video_library.html:29
+msgid "Dashboard"
+msgstr "Iphaneli yokulawula"
+
+#: templates/video_library.html:30
+msgid "Account"
+msgstr "I-akhawunti"
+
+#: templates/video_library.html:31
+msgid "Sign Out"
+msgstr "Phuma"
+
+#: templates/video_library.html:38
+msgid "Video Library"
+msgstr "Ithala Lamavidiyo"
+
+#: templates/video_library.html:39
+msgid "Watch recommended videos on crop diseases, weed management, soil monitoring, and sustainable farming."
+msgstr "Buka amavidiyo anconyiwe ngezifo zezitshalo, ukuphathwa kukakhula, ukuqapha umhlabathi kanye nokulima okuzinzile."
+
+#: templates/video_library.html:45
+msgid "Search videos..."
+msgstr "Sesha amavidiyo..."
+
+#: templates/video_library.html:47
+msgid "All Categories"
+msgstr "Zonke Izigaba"
+
+#: templates/video_library.html:48
+msgid "Pest & Disease"
+msgstr "Izilokazane Nezifo"
+
+#: templates/video_library.html:49
+msgid "Weed Management"
+msgstr "Ukuphatha ukhula"
+
+#: templates/video_library.html:50
+msgid "Soil Monitoring"
+msgstr "Ukuqapha umhlabathi"
+
+#: templates/video_library.html:51
+msgid "Sustainable Practices"
+msgstr "Imikhuba eZinzile"
+
+#: templates/video_library.html:53
+msgid "Search"
+msgstr "Sesha"
+
+#: templates/video_library.html:64
+msgid "Watch"
+msgstr "Buka"
+
+#: templates/video_library.html:70
+msgid "No videos found. Try searching with different keywords."
+msgstr "Awekho amavidiyo atholiwe. Zama ukufuna ngamanye amagama asemqoka."
+
+#: templates/tutorials.html:34
+msgid "CropIQ - Tutorials"
+msgstr "CropIQ - Izifundo"
+
+#: templates/tutorials.html:66
+msgid "Home"
+msgstr "Ikhaya"
+
+#: templates/tutorials.html:67
+msgid "Training"
+msgstr "Ukuqeqeshwa"
+
+#: templates/tutorials.html:68
+msgid "Dashboard"
+msgstr "Iphaneli"
+
+#: templates/tutorials.html:69
+msgid "Account"
+msgstr "I-akhawunti"
+
+#: templates/tutorials.html:70
+msgid "Sign Out"
+msgstr "Phuma"
+
+#: templates/tutorials.html:75
+msgid "Tutorials & Guides"
+msgstr "Izifundo & Imihlahlandlela"
+
+#: templates/tutorials.html:76
+msgid "Learn step-by-step processes to use CropIQ effectively and adopt sustainable farming practices."
+msgstr "Funda izinqubo zesinyathelo ngesinyathelo zokusebenzisa i-CropIQ kahle futhi wamukele izindlela zokulima ezisimeme."
+
+#: templates/tutorials.html:80
+msgid "Uploading a Crop Image"
+msgstr "Layisha Isithombe Sesitshalo"
+
+#: templates/tutorials.html:83
+msgid "Go to the Dashboard and click 'Upload Image'."
+msgstr "Iya ephanelini bese uchofoza 'Layisha Isithombe'."
+
+#: templates/tutorials.html:84
+msgid "Select your crop photo from your device."
+msgstr "Khetha isithombe sesitshalo kusuka kudivayisi yakho."
+
+#: templates/tutorials.html:85
+msgid "Click 'Analyze' to start the AI-based diagnosis."
+msgstr "Chofoza 'Hlaziya' ukuqala ukuhlolwa kwe-AI."
+
+#: templates/tutorials.html:91
+msgid "Viewing Analysis Results"
+msgstr "Ukubuka Imiphumela Yokuhlaziywa"
+
+#: templates/tutorials.html:94
+msgid "After analysis, your results will appear in a summary card."
+msgstr "Ngemva kokuhlaziywa, imiphumela yakho izovela ekhadini lesifinyezo."
+
+#: templates/tutorials.html:95
+msgid "Click 'View Details' for in-depth insights."
+msgstr "Chofoza 'Bona Imininingwane' ukuze uthole imininingwane ejulile."
+
+#: templates/tutorials.html:96
+msgid "Access treatment suggestions and preventive measures."
+msgstr "Thola iziphakamiso zokwelapha nezinyathelo zokuvimbela."
+
+#: templates/tutorials.html:102
+msgid "Changing Your Password"
+msgstr "Ukushintsha Iphasiwedi Yakho"
+
+#: templates/tutorials.html:105
+msgid "Navigate to 'Account' from the top menu."
+msgstr "Iya ku-'I-akhawunti' kusuka kumenyu engenhla."
+
+#: templates/tutorials.html:106
+msgid "Click 'Change Password'."
+msgstr "Chofoza 'Shintsha Iphasiwedi'."
+
+#: templates/tutorials.html:107
+msgid "Enter your current and new password, then confirm."
+msgstr "Faka iphasiwedi yakho yamanje nen entsha, bese uqinisekisa."
+
+#: templates/tutorials.html:108
+msgid "Click 'Save' to update your password securely."
+msgstr "Chofoza 'Gcina' ukuze uvuselele iphasiwedi yakho ngokuphepha."
+
+msgid "Resource Center"
+msgstr "Isikhungo Sezinsiza"
+
+msgid "Browse manuals, research papers, and charts to expand your knowledge. You can"
+msgstr "Phequlula izincwajana, amaphepha ocwaningo, namashadi ukuze wandise ulwazi lwakho. Ungakwazi"
+
+msgid "preview"
+msgstr "buka kuqala"
+
+msgid "download"
+msgstr "landa"
+
+msgid "to your device."
+msgstr "kudivayisi yakho."
+
+msgid "Search resources..."
+msgstr "Sesha izinsiza..."
+
+msgid "All Categories"
+msgstr "Zonke Izigaba"
+
+msgid "Manuals"
+msgstr "Izincwajana"
+
+msgid "Charts"
+msgstr "Amashadi"
+
+msgid "Farming Guides"
+msgstr "Imihlahlandlela Yezolimo"
+
+msgid "Preview"
+msgstr "Buka kuqala"
+
+msgid "Download"
+msgstr "Landa"
+
+msgid "No resources available right now. Check back soon!"
+msgstr "Azikho izinsiza okwamanje. Buyela maduze!"
+
+msgid "Crop Disease Manual"
+msgstr "Incwadi Yezifo Zezitshalo"
+
+msgid "Guide to identifying and managing common crop diseases."
+msgstr "Umhlahlandlela wokuhlonza nokuphatha izifo ezivamile zezitshalo."
+
+msgid "Weed Control Chart"
+msgstr "Ishadi Lokulawula Izimila Ezinhle"
+
+msgid "Chart showing eco-friendly weed control strategies."
+msgstr "Ishadi elibonisa izindlela zokulawula izimila ezilungele imvelo."
+
+msgid "Soil Health Research"
+msgstr "Ucwaningo Lwezempilo Yomhlabathi"
+
+msgid "Research paper on soil monitoring and fertility improvement."
+msgstr "Iphepha locwaningo mayelana nokulawulwa komhlabathi nokuthuthukiswa kokukhiqiza kwayo."
+
+msgid "Sustainable Farming Guide"
+msgstr "Umhlahlandlela Wokulima Ngokuzinzile"
+
+msgid "Practices for long-term sustainable and eco-friendly farming."
+msgstr "Izindlela zokulima ezizinzile nezilungele imvelo zesikhathi eside."

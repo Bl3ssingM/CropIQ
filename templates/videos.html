@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ _('CropIQ - Video Library') }}</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .search-bar input, .search-bar select, .search-bar button {
+      padding: 8px;
+      font-size: 14px;
+    }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .video-card {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+    }
+    .video-card:hover {
+      transform: translateY(-5px);
+    }
+    .video-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+    .video-card .content {
+      padding: 12px;
+    }
+    .video-card h3 {
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+    .video-card p {
+      font-size: 14px;
+      color: #555;
+      margin: 0 0 10px;
+    }
+    .video-card a {
+      display: inline-block;
+      padding: 8px 12px;
+      background: #2a7b3f;
+      color: white;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .video-card a:hover {
+      background: #256c36;
+    }
+  </style>
+</head>
+<script>
+    (function() {
+      try {
+        if (localStorage.getItem('darkmode') === 'enabled') {
+          document.write('<body class="dark">');
+        } else {
+          document.write('<body>');
+        }
+      } catch(e) {
+        document.write('<body>');
+      }
+    })();
+  </script>
+
+  <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  
+ <header>
+    
+    <div class="logo">🌿 CropIQ</div>
+    <div class="hamburger" onclick="toggleSidebar()">☰</div>
+    <nav class="desktop-nav">
+      <a href="/index">{{ _('Home') }}</a>
+      <a href="/training">{{ _('Training') }}</a>
+      <a href="/dashboard">{{ _('Dashboard') }}</a>
+      <a href="/account">{{ _('Account') }}</a>
+      <a href="/logout">{{ _('Sign Out') }}</a>
+
+    <div class="dark-toggle-container">
+      <input type="checkbox" id="darkmode-toggle" />
+      <label for="darkmode-toggle" class="dark-toggle-label">
+        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
+          <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)" width="40.001" height="16" />
+          <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001" height="16" />
+          <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)" width="40.001" height="16" />
+          <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)" width="16" height="39.999" />
+          <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)" width="40.001" height="16" />
+          <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)" width="40.001" height="16" />
+          <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)" width="40.001" height="16" />
+          <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16" height="39.999" />
+          <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
+              c-79.4,0-144-64.6-144-144s64.6-144,144-144s144,64.6,144,144S327.4,392,248,392z" />
+          <rect x="240" width="16" height="72" />
+          <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999" height="16" />
+          <rect y="240" width="72" height="16" />
+          <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16" height="71.999" />
+          <rect x="240" y="424" width="16" height="72" />
+          <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)" width="71.999" height="16" />
+          <rect x="424" y="240" width="72" height="16" />
+          <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16" height="71.999" />
+        </svg>
+        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;" xml:space="preserve">
+          <path d="M25.068,48.889c-9.173,0-18.017-5.06-22.396-13.804C-3.373,23.008,1.164,8.467,13.003,1.979l2.061-1.129l-0.615,2.268
+            c-1.479,5.459-0.899,11.25,1.633,16.306c2.75,5.493,7.476,9.587,13.305,11.526c5.831,1.939,12.065,1.492,17.559-1.258v0
+            c0.25-0.125,0.492-0.258,0.734-0.391l2.061-1.13l-0.585,2.252c-1.863,6.873-6.577,12.639-12.933,15.822
+            C32.639,48.039,28.825,48.888,25.068,48.889z M12.002,4.936c-9.413,6.428-12.756,18.837-7.54,29.253
+            c5.678,11.34,19.522,15.945,30.864,10.268c5.154-2.582,9.136-7.012,11.181-12.357c-5.632,2.427-11.882,2.702-17.752,0.748
+            c-6.337-2.108-11.473-6.557-14.463-12.528C11.899,15.541,11.11,10.16,12.002,4.936z" />
+        </svg>
+      </label>
+    </div>
+    </nav>
+  </header>
+
+  <div id="sidebar" class="sidebar">
+      <a href="/index">{{ _('Home') }}</a>
+      <a href="/training">{{ _('Training') }}</a>
+      <a href="/dashboard">{{ _('Dashboard') }}</a>
+      <a href="/account">{{ _('Account') }}</a>
+      <a href="/logout">{{ _('Sign Out') }}</a>
+    <div class="dark-toggle-container" style="margin-top: 8px;">
+      <input type="checkbox" id="darkmode-toggle-sidebar" />
+      <label for="darkmode-toggle-sidebar" class="dark-toggle-label">
+        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
+          <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)" width="40.001" height="16" />
+          <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001" height="16" />
+          <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)" width="40.001" height="16" />
+          <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)" width="16" height="39.999" />
+          <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)" width="40.001" height="16" />
+          <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)" width="40.001" height="16" />
+          <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)" width="40.001" height="16" />
+          <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16" height="39.999" />
+          <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
+              c-79.4,0-144-64.6-144-144s64.6-144,144-144s144,64.6,144,144S327.4,392,248,392z" />
+          <rect x="240" width="16" height="72" />
+          <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999" height="16" />
+          <rect y="240" width="72" height="16" />
+          <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16" height="71.999" />
+          <rect x="240" y="424" width="16" height="72" />
+          <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)" width="71.999" height="16" />
+          <rect x="424" y="240" width="72" height="16" />
+          <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16" height="71.999" />
+        </svg>
+        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;" xml:space="preserve">
+          <path d="M25.068,48.889c-9.173,0-18.017-5.06-22.396-13.804C-3.373,23.008,1.164,8.467,13.003,1.979l2.061-1.129l-0.615,2.268
+            c-1.479,5.459-0.899,11.25,1.633,16.306c2.75,5.493,7.476,9.587,13.305,11.526c5.831,1.939,12.065,1.492,17.559-1.258v0
+            c0.25-0.125,0.492-0.258,0.734-0.391l2.061-1.13l-0.585,2.252c-1.863,6.873-6.577,12.639-12.933,15.822
+            C32.639,48.039,28.825,48.888,25.068,48.889z M12.002,4.936c-9.413,6.428-12.756,18.837-7.54,29.253
+            c5.678,11.34,19.522,15.945,30.864,10.268c5.154-2.582,9.136-7.012,11.181-12.357c-5.632,2.427-11.882,2.702-17.752,0.748
+            c-6.337-2.108-11.473-6.557-14.463-12.528C11.899,15.541,11.11,10.16,12.002,4.936z" />
+        </svg>
+      </label>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+<body>
+  
+
+  <div class="container">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs">
+      <a href="/index">{{ _('Home') }}</a> › 
+      <a href="/training">{{ _('Training') }}</a> › 
+      <span>{{ _('Video Library') }}</span>
+    </nav>
+
+    <h2>🎥 {{ _('Video Library') }}</h2>
+    <p>{{ _('Watch recommended videos on crop diseases, weed management, soil monitoring, and sustainable farming.') }}</p>
+
+    <!-- Search + Filter -->
+    <form method="GET" action="/training/videos" class="search-bar">
+      <input type="text" name="q" placeholder="{{ _('Search videos...') }}" value="{{ request.args.get('q', '') }}">
+      <select name="category">
+        <option value="">{{ _('All Categories') }}</option>
+        <option value="pest" {% if request.args.get('category') == 'pest' %}selected{% endif %}>{{ _('Pest & Disease') }}</option>
+        <option value="weed" {% if request.args.get('category') == 'weed' %}selected{% endif %}>{{ _('Weed Management') }}</option>
+        <option value="soil" {% if request.args.get('category') == 'soil' %}selected{% endif %}>{{ _('Soil Monitoring') }}</option>
+        <option value="sustainable" {% if request.args.get('category') == 'sustainable' %}selected{% endif %}>{{ _('Sustainable Practices') }}</option>
+      </select>
+      <button type="submit">{{ _('Search') }}</button>
+    </form>
+
+    <!-- Video Grid -->
+    <div class="video-grid">
+      {% for v in videos %}
+        <div class="video-card">
+          <img src="{{ v.thumbnail.url }}" alt="{{ v.title }}">
+          <div class="content">
+            <h3>{{ v.title }}</h3>
+            <p>{{ v.description[:100] }}...</p>
+            <a href="https://www.youtube.com/watch?v={{ v.videoId }}" target="_blank">▶ {{ _('Watch') }}</a>
+          </div>
+        </div>
+      {% else %}
+        <p>{{ _('No videos found. Try searching with different keywords.') }}</p>
+      {% endfor %}
+    </div>
+  </div>
+  <script>
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("overlay").classList.toggle("show");
+    }
+
+    function closeSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+    }
+  </script>
+</body>
+</html>
+

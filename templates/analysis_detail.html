@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Analysis Detail</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('darkmode') === 'enabled') {
+          document.write('<body class="dark">');
+        } else {
+          document.write('<body>');
+        }
+      } catch(e) {
+        document.write('<body>');
+      }
+    })();
+  </script>
+
+  <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <style>
+  body.dark {
+    background-color: #1a1a1a;
+    color: #f1f1f1;
+  }
+
+  body.dark a {
+    color: #8fd0ff;
+  }
+
+  body.dark .result-box {
+    background-color: #2a2a2a;
+    color: #f1f1f1;
+  }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🌿 CropIQ</div>
+    <nav><a href="/dashboard">← Back to Dashboard</a></nav>
+  </header>
+
+  <div class="container">
+    <h2>🧪 Analysis Detail</h2>
+
+    <div class="image-preview">
+      <img src="{{ url_for('uploaded_file', filename=analysis.image_filename) }}" alt="Analysis Image">
+    </div>
+
+    <div class="result-box">
+      <h3>{{ analysis.task }}</h3>
+      <p><strong>Date:</strong> {{ analysis.timestamp.strftime('%d %B %Y') if analysis.timestamp else 'N/A' }}</p>
+      <div>{{ result_html | safe}}</div>
+    </div>
+  </div>
+</body>
+</html>

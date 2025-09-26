@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('language', 'en') }}">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
+  <title>{{ _('Past Results') }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('darkmode') === 'enabled') {
+          document.write('<body class="dark">');
+        } else {
+          document.write('<body>');
+        }
+      } catch(e) {
+        document.write('<body>');
+      }
+    })();
+  </script>
+
+  <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+
+  .history {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+.history-card {
+  background: #fff;
+  padding: 0.5rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: transform 0.2s;
+  text-align: center;
+}
+
+.history-card:hover {
+  transform: translateY(-3px);
+}
+
+.history-card img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.history-card p {
+  margin-top: 0.5rem;
+  font-size: 0.9em;
+  color: #333;
+}
+
+.history-container {
+      padding: 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+  }
+
+    .dark .history-card {
+    background: #1e1e1e;
+    color: #ddd;
+  }
+
+  .dark .history-card p {
+    color: #ccc;
+  }
+
+      body.dark {
+      background-color: #121212;
+      color: #eee;
+    }
+
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🌿 CropIQ</div>
+    <nav>
+      <a href="/dashboard">← {{ _('Back to Dashboard') }}</a>
+    </nav>
+  </header>
+
+  <div class="history-container">
+    <h2>📂 {{ _('Past Results') }}</h2>
+      <div class="history">
+  {% for a in analyses %}
+    <div class="history-card">
+      <img src="{{ url_for('uploaded_file', filename=a.image_filename) }}" alt="{{ _('Analysis Image') }}">
+      <p>{{ _(a.task) }} - {{ a.timestamp.strftime('%d %b %Y') if a.timestamp else _('Unknown') }}</p>
+      <div style="margin-top: 0.5rem;">
+        <a href="/analysis/{{ a.id }}" class="view-btn">🔍 {{ _('View') }}</a>
+        <form action="{{ url_for('delete_analysis', analysis_id=a.id) }}" method="POST" style="display:inline;">
+          <button type="submit" class="delete-btn">🗑️ {{ _('Delete') }}</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<style>
+.view-btn, .delete-btn {
+  font-size: 0.8em;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.view-btn {
+  background: #4caf50;
+  color: white;
+  text-decoration: none;
+}
+
+.delete-btn {
+  background: #e53935;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #c62828;
+}
+</style>
+</body>
+</html>

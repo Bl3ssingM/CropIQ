@@ -1,0 +1,24 @@
+{
+    "sqltools.connections": [
+        {
+            "previewLimit": 50,
+            "driver": "Db2 Driver for SQLTools",
+            "name": "localhost",
+            "port": 50000,
+            "database": "Sample",
+            "username": "nhlanzi",
+            "password": "nhlanzi27",
+            "server": "localhost"
+        },
+        {
+            "previewLimit": 50,
+            "driver": "Db2 Driver for SQLTools",
+            "name": "Sample",
+            "server": "localhost",
+            "username": "nhlanzi",
+            "password": "nhlanzi27",
+            "database": "SAMPLE",
+            "port": 50000
+        }
+    ]
+}
