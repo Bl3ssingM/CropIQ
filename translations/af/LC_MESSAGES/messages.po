@@ -1,0 +1,778 @@
+# Afrikaans translations for PROJECT.
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2025-09-21 00:06+0200\n"
+"PO-Revision-Date: 2025-09-16 22:34+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: af\n"
+"Language-Team: af <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: app.py:236
+msgid "Preferences updated successfully!"
+msgstr "Voorkeure suksesvol opgedateer!"
+
+#: app.py:400
+msgid "Please log in to access settings."
+msgstr "Teken asseblief aan om toegang tot instellings te kry."
+
+#: app.py:457
+msgid "Preferences saved successfully!"
+msgstr "Voorkeure suksesvol gestoor!"
+
+#: app.py:460
+msgid "Error saving preferences: "
+msgstr "Fout met stoor van voorkeure: "
+
+#: templates/account.html:5 templates/account.html:62
+msgid "My Account"
+msgstr "My Rekening"
+
+#: templates/account.html:33 templates/account.html:47
+#: templates/settings.html:32 templates/settings.html:49
+msgid "Home"
+msgstr "Tuis"
+
+#: templates/account.html:34 templates/account.html:49
+#: templates/settings.html:33 templates/settings.html:50
+msgid "Training"
+msgstr "Opleiding"
+
+#: templates/account.html:35 templates/account.html:50
+#: templates/settings.html:34 templates/settings.html:51
+msgid "Dashboard"
+msgstr "Dashbord"
+
+#: templates/account.html:36 templates/account.html:51
+#: templates/settings.html:35 templates/settings.html:52
+msgid "Account"
+msgstr "Rekening"
+
+#: templates/account.html:37 templates/account.html:52
+#: templates/settings.html:36 templates/settings.html:53
+msgid "Sign Out"
+msgstr "Teken Uit"
+
+#: templates/account.html:48
+msgid "Diagnostics"
+msgstr "Diagnostiek"
+
+#: templates/account.html:65
+msgid "Account Overview"
+msgstr "Oorsig van Rekening"
+
+#: templates/account.html:66
+msgid "Name"
+msgstr "Naam"
+
+#: templates/account.html:67
+msgid "Email"
+msgstr "E-pos"
+
+#: templates/account.html:68
+msgid "Role"
+msgstr "Rol"
+
+#: templates/account.html:68
+msgid "Farmer"
+msgstr "Boer"
+
+#: templates/account.html:69
+msgid "Subscription"
+msgstr "Subskripsie"
+
+#: templates/account.html:69
+msgid "Free"
+msgstr "Gratis"
+
+#: templates/account.html:74
+msgid "Update Profile"
+msgstr "Werk Profiel Op"
+
+#: templates/account.html:75
+msgid "Edit your personal and contact information."
+msgstr "Wysig jou persoonlike en kontak inligting."
+
+#: templates/account.html:78
+msgid "Change Password"
+msgstr "Verander Wagwoord"
+
+#: templates/account.html:79
+msgid "Update your password for enhanced security."
+msgstr "Werk jou wagwoord op vir beter veiligheid."
+
+#: templates/account.html:82
+msgid "Usage History"
+msgstr "Gebruiksgeskiedenis"
+
+#: templates/account.html:83
+msgid "See your recent crop analyses and uploads."
+msgstr "Sien jou jongste gewasanalises en oplaai."
+
+#: templates/account.html:86 templates/settings.html:64
+msgid "Preferences"
+msgstr "Voorkeure"
+
+#: templates/account.html:87
+msgid "Set your preferred language, crop types, and notifications."
+msgstr "Stel jou voorkeurtaal, gewastipes en kennisgewings."
+
+#: templates/settings.html:5
+msgid "CropIQ - Preferences"
+msgstr "CropIQ - Voorkeure"
+
+#: templates/settings.html:85
+msgid "Enable Dark Mode"
+msgstr "Skakel Donker Modus Aan"
+
+#: templates/settings.html:91
+msgid "Preferred Language"
+msgstr "Voorkeurtaal"
+
+#: templates/settings.html:101
+msgid "Crop Types"
+msgstr "Gewastipes"
+
+#: templates/settings.html:112
+msgid "Notifications"
+msgstr "Kennisgewings"
+
+#: templates/settings.html:115
+msgid "Email Notifications"
+msgstr "E-pos Kennisgewings"
+
+#: templates/settings.html:119
+msgid "SMS Notifications"
+msgstr "SMS Kennisgewings"
+
+#: templates/settings.html:124
+msgid "Save Preferences"
+msgstr "Stoor Voorkeure"
+
+#: templates/settings.html:125
+msgid "Cancel"
+msgstr "Kanselleer"
+
+#: templates/change_password.html:5
+msgid "CropIQ - Change Password"
+msgstr "CropIQ - Verander Wagwoord"
+
+#: templates/change_password.html:20
+msgid "Current Password"
+msgstr "Huidige Wagwoord"
+
+#: templates/change_password.html:21
+msgid "Enter current password"
+msgstr "Voer huidige wagwoord in"
+
+#: templates/change_password.html:25
+msgid "New Password"
+msgstr "Nuwe Wagwoord"
+
+#: templates/change_password.html:26
+msgid "New password (min 6 chars)"
+msgstr "Nuwe wagwoord (min 6 karakters)"
+
+#: templates/change_password.html:30
+msgid "Confirm New Password"
+msgstr "Bevestig Nuwe Wagwoord"
+
+#: templates/change_password.html:31
+msgid "Confirm new password"
+msgstr "Bevestig nuwe wagwoord"
+
+#: templates/change_password.html:35
+msgid "Update Password"
+msgstr "Werk Wagwoord Op"
+
+#: templates/change_password.html:36
+msgid "Cancel"
+msgstr "Kanselleer"
+
+#: templates/change_password.html:40
+msgid "New password and confirmation do not match."
+msgstr "Nuwe wagwoord en bevestiging stem nie ooreen nie."
+
+#: templates/change_password.html:44
+msgid "New password must be at least 6 characters."
+msgstr "Nuwe wagwoord moet minstens 6 karakters hê."
+
+#: templates/dashboard.html:13
+msgid "CropIQ Dashboard"
+msgstr "CropIQ Dashbord"
+
+#: templates/dashboard.html:76
+msgid "Home"
+msgstr "Tuis"
+
+#: templates/dashboard.html:77
+msgid "Training"
+msgstr "Opleiding"
+
+#: templates/dashboard.html:78
+msgid "Dashboard"
+msgstr "Dashbord"
+
+#: templates/dashboard.html:79
+msgid "Account"
+msgstr "Rekening"
+
+#: templates/dashboard.html:80
+msgid "Sign Out"
+msgstr "Teken Uit"
+
+#: templates/dashboard.html:121
+msgid "Welcome back, Farmer!"
+msgstr "Welkom terug, Boer!"
+
+#: templates/dashboard.html:125
+msgid "Upload New Image"
+msgstr "Laai Nuwe Beeld Op"
+
+#: templates/dashboard.html:126
+msgid "Training Hub"
+msgstr "Opleidingsentrum"
+
+#: templates/dashboard.html:127
+msgid "All Time Results"
+msgstr "Alle Tyd Resultate"
+
+#: templates/dashboard.html:130
+msgid "Daily tips:"
+msgstr "Daaglikse Wenke:"
+
+#: templates/dashboard.html:137
+msgid "No tip available yet. Upload an image to get personalized advice!"
+msgstr "Geen wenk beskikbaar nie. Laai 'n beeld op om persoonlike advies te kry!"
+
+#: templates/dashboard.html:143
+msgid "Recent Analyses"
+msgstr "Onlangse Analises"
+
+#: templates/dashboard.html:149
+msgid "Analysis Image"
+msgstr "Analise Beeld"
+
+#: templates/dashboard.html:150
+msgid "Unknown"
+msgstr "Onbekend"
+
+#: templates/dashboard.html:155
+msgid "No analyses found yet. Start by uploading a new image."
+msgstr "Geen analises gevind nie. Begin deur 'n nuwe beeld op te laai."
+
+#: templates/diagnostics.html:5
+msgid "Diagnostics"
+msgstr "Diagnostiek"
+
+#: templates/diagnostics.html:7
+msgid "Back to Dashboard"
+msgstr "Terug na Dashbord"
+
+#: templates/diagnostics.html:11
+msgid "Soil Analyses"
+msgstr "Grondanalises"
+
+#: templates/diagnostics.html:22
+msgid "Name:"
+msgstr "Naam:"
+
+#: templates/diagnostics.html:23
+msgid "Result:"
+msgstr "Resultaat:"
+
+#: templates/diagnostics.html:25
+msgid "Delete"
+msgstr "Verwyder"
+
+#: templates/diagnostics.html:28
+msgid "No soil analyses found."
+msgstr "Geen grondanalises gevind nie."
+
+#: templates/diagnostics.html:32
+msgid "Plant Analyses"
+msgstr "Plantanalises"
+
+#: templates/diagnostics.html:43
+msgid "No plant analyses found."
+msgstr "Geen plantanalises gevind nie."
+
+#: templates/diagnostics.html:47
+msgid "Weed Analyses"
+msgstr "Onkruidanalises"
+
+#: templates/diagnostics.html:58
+msgid "No weed analyses found."
+msgstr "Geen onkruidanalises gevind nie."
+
+#: templates/history.html:7
+msgid "Past Results"
+msgstr "Vorige Resultate"
+
+#: templates/history.html:15
+msgid "Back to Dashboard"
+msgstr "Terug na Dashbord"
+
+#: templates/history.html:26
+msgid "Analysis Image"
+msgstr "Analise Beeld"
+
+#: templates/history.html:27
+msgid "Unknown"
+msgstr "Onbekend"
+
+#: templates/index.html:6
+msgid "Upload Crop Image"
+msgstr "Laai Gewasbeeld Op"
+
+#: templates/index.html:20
+msgid "Home"
+msgstr "Tuis"
+
+#: templates/index.html:21
+msgid "Training"
+msgstr "Opleiding"
+
+#: templates/index.html:22
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: templates/index.html:23
+msgid "Account"
+msgstr "Rekening"
+
+#: templates/index.html:24
+msgid "Sign Out"
+msgstr "Teken Uit"
+
+#: templates/index.html:30
+msgid "Diagnostics"
+msgstr "Diagnostika"
+
+#: templates/index.html:45
+msgid "Drag and drop an image, or"
+msgstr "Sleep en los 'n beeld, of"
+
+#: templates/index.html:46
+msgid "Browse"
+msgstr "Blaai"
+
+#: templates/index.html:47
+msgid "or"
+msgstr "of"
+
+#: templates/index.html:48
+msgid "Capture"
+msgstr "Neem op"
+
+#: templates/index.html:52
+msgid "Pest & Disease Detection"
+msgstr "Plae- & Siekteopsporing"
+
+#: templates/index.html:53
+msgid "Assess crop-health and receive control strategies"
+msgstr "Evalueer gewasgesondheid en ontvang beheerstategieë"
+
+#: templates/index.html:55
+msgid "Weed Management"
+msgstr "Onkruidbeheer"
+
+#: templates/index.html:56
+msgid "Identify weed species and eco-friendly control methods"
+msgstr "Identifiseer onkruidspesies en omgewingsvriendelike beheermetodes"
+
+#: templates/index.html:58
+msgid "Soil Monitoring"
+msgstr "Bodemmonitering"
+
+#: templates/index.html:59
+msgid "Analyze physical properties and improve soil health"
+msgstr "Analiseer fisiese eienskappe en verbeter bodemgesondheid"
+
+#: templates/index.html:61
+msgid "Training & Knowledge Hub"
+msgstr "Opleiding & Kennisentrum"
+
+#: templates/index.html:62
+msgid "Access tutorials, seasonal farming insights, and sustainable practices"
+msgstr "Toegang tot handleidings, seisoenale boerdery-insigte, en volhoubare praktyke"
+
+#: templates/result.html:7
+msgid "CropIQ - Analysis Result"
+msgstr "CropIQ - Ontledingsresultaat"
+
+#: templates/result.html:15
+msgid "Back to Upload"
+msgstr "Terug na Oplaai"
+
+#: templates/result.html:28
+msgid "Analysis Result"
+msgstr "Ontledingsresultaat"
+
+#: templates/result.html:33
+msgid "Uploaded Image"
+msgstr "Opgelaaide Beeld"
+
+#: templates/result.html:41
+msgid "Have Questions About This Result?"
+msgstr "Het jy vrae oor hierdie resultaat?"
+
+#: templates/result.html:48
+msgid "Ask a question..."
+msgstr "Vra 'n vraag..."
+
+#: templates/result.html:49
+msgid "Send"
+msgstr "Stuur"
+
+#: templates/result.html:95
+msgid "You"
+msgstr "Jy"
+
+#: templates/result.html:118
+msgid "Bot is typing"
+msgstr "Bot tik tans"
+
+#: templates/result.html:137
+msgid "Bot"
+msgstr "Bot"
+
+#: templates/result.html:171
+msgid "Bot: Something went wrong. Try again."
+msgstr "Bot: Iets het verkeerd geloop. Probeer weer."
+
+#: templates/result.html:182
+msgid "Please log in to view results."
+msgstr "Meld asseblief aan om resultate te sien."
+
+#: templates/result.html:188
+msgid "<p>No analysis result found.</p>"
+msgstr "<p>Geen ontledingsresultaat gevind nie.</p>"
+
+#: templates/update_profile.html:23
+msgid "Update Profile"
+msgstr "Werk Profiel By"
+
+#: templates/update_profile.html:30
+msgid "Home"
+msgstr "Tuis"
+
+#: templates/update_profile.html:31
+msgid "Training"
+msgstr "Opleiding"
+
+#: templates/update_profile.html:32
+msgid "Dashboard"
+msgstr "Beheerpaneel"
+
+#: templates/update_profile.html:33
+msgid "Account"
+msgstr "Rekening"
+
+#: templates/update_profile.html:34
+msgid "Sign Out"
+msgstr "Teken Uit"
+
+#: templates/update_profile.html:64
+msgid "Full Name"
+msgstr "Volle Naam"
+
+#: templates/update_profile.html:65
+msgid "Enter your full name"
+msgstr "Voer jou volle naam in"
+
+#: templates/update_profile.html:70
+msgid "Email Address"
+msgstr "E-posadres"
+
+#: templates/update_profile.html:71
+msgid "Enter your email"
+msgstr "Voer jou e-posadres in"
+
+#: templates/update_profile.html:77
+msgid "Role"
+msgstr "Rol"
+
+#: templates/update_profile.html:80
+msgid "Farmer"
+msgstr "Boer"
+
+#: templates/update_profile.html:81
+msgid "Agronomist"
+msgstr "Agronoom"
+
+#: templates/update_profile.html:82
+msgid "Researcher"
+msgstr "Navorser"
+
+#: templates/update_profile.html:88
+msgid "Save Changes"
+msgstr "Stoor Veranderings"
+
+#: templates/update_profile.html:89
+msgid "Cancel"
+msgstr "Kanselleer"
+
+#: templates/training.html:xx
+msgid "CropIQ - Training"
+msgstr "CropIQ - Opleiding"
+
+msgid "Home"
+msgstr "Tuis"
+
+msgid "Training"
+msgstr "Opleiding"
+
+msgid "Dashboard"
+msgstr "Beheerpaneel"
+
+msgid "Account"
+msgstr "Rekening"
+
+msgid "Sign Out"
+msgstr "Teken Uit"
+
+msgid "Training & Knowledge Hub"
+msgstr "Opleidings- en Kennisentrum"
+
+msgid "Access resources to enhance your crop diagnosis and management skills"
+msgstr "Verkry hulpbronne om jou gewasdiagnose en bestuursvaardighede te verbeter"
+
+msgid "Tutorials"
+msgstr "Handleidings"
+
+msgid "Step-by-step guides for using CropIQ effectively"
+msgstr "Stap-vir-stap gidse om CropIQ doeltreffend te gebruik"
+
+msgid "Video Library"
+msgstr "Videobiblioteek"
+
+msgid "Recommended videos on crop health, weeds, soil & sustainable practices"
+msgstr "Aanbevole video's oor gewasgesondheid, onkruid, grond en volhoubare praktyke"
+
+msgid "Resource Center"
+msgstr "Hulpbron Sentrum"
+
+msgid "Download manuals, charts, and farming guides"
+msgstr "Laai handleidings, kaarte en boerderygidse af"
+
+#: templates/video_library.html:13
+msgid "CropIQ - Video Library"
+msgstr "CropIQ - Videobiblioteek"
+
+#: templates/video_library.html:27
+msgid "Home"
+msgstr "Tuis"
+
+#: templates/video_library.html:28
+msgid "Training"
+msgstr "Opleiding"
+
+#: templates/video_library.html:29
+msgid "Dashboard"
+msgstr "Beheerpaneel"
+
+#: templates/video_library.html:30
+msgid "Account"
+msgstr "Rekening"
+
+#: templates/video_library.html:31
+msgid "Sign Out"
+msgstr "Teken uit"
+
+#: templates/video_library.html:38
+msgid "Video Library"
+msgstr "Videobiblioteek"
+
+#: templates/video_library.html:39
+msgid "Watch recommended videos on crop diseases, weed management, soil monitoring, and sustainable farming."
+msgstr "Kyk aanbevole video's oor gewassiektes, onkruidbeheer, grondmonitering en volhoubare boerdery."
+
+#: templates/video_library.html:45
+msgid "Search videos..."
+msgstr "Soek video's..."
+
+#: templates/video_library.html:47
+msgid "All Categories"
+msgstr "Alle kategorieë"
+
+#: templates/video_library.html:48
+msgid "Pest & Disease"
+msgstr "Plae en siektes"
+
+#: templates/video_library.html:49
+msgid "Weed Management"
+msgstr "Onkruidbeheer"
+
+#: templates/video_library.html:50
+msgid "Soil Monitoring"
+msgstr "Grondmonitering"
+
+#: templates/video_library.html:51
+msgid "Sustainable Practices"
+msgstr "Volhoubare praktyke"
+
+#: templates/video_library.html:53
+msgid "Search"
+msgstr "Soek"
+
+#: templates/video_library.html:64
+msgid "Watch"
+msgstr "Kyk"
+
+#: templates/video_library.html:70
+msgid "No videos found. Try searching with different keywords."
+msgstr "Geen video's gevind nie. Probeer soek met ander sleutelwoorde."
+
+#: templates/tutorials.html:34
+msgid "CropIQ - Tutorials"
+msgstr "CropIQ - Handleidings"
+
+#: templates/tutorials.html:66
+msgid "Home"
+msgstr "Tuis"
+
+#: templates/tutorials.html:67
+msgid "Training"
+msgstr "Opleiding"
+
+#: templates/tutorials.html:68
+msgid "Dashboard"
+msgstr "Beheerpaneel"
+
+#: templates/tutorials.html:69
+msgid "Account"
+msgstr "Rekening"
+
+#: templates/tutorials.html:70
+msgid "Sign Out"
+msgstr "Teken uit"
+
+#: templates/tutorials.html:75
+msgid "Tutorials & Guides"
+msgstr "Handleidings & Gidse"
+
+#: templates/tutorials.html:76
+msgid "Learn step-by-step processes to use CropIQ effectively and adopt sustainable farming practices."
+msgstr "Leer stap-vir-stap prosesse om CropIQ doeltreffend te gebruik en volhoubare boerderypraktyke aan te neem."
+
+#: templates/tutorials.html:80
+msgid "Uploading a Crop Image"
+msgstr "Laai ’n Gewasbeeld op"
+
+#: templates/tutorials.html:83
+msgid "Go to the Dashboard and click 'Upload Image'."
+msgstr "Gaan na die Beheerpaneel en klik 'Laai Beeld op'."
+
+#: templates/tutorials.html:84
+msgid "Select your crop photo from your device."
+msgstr "Kies jou gewasfoto vanaf jou toestel."
+
+#: templates/tutorials.html:85
+msgid "Click 'Analyze' to start the AI-based diagnosis."
+msgstr "Klik 'Analiseer' om die KI-gebaseerde diagnose te begin."
+
+#: templates/tutorials.html:91
+msgid "Viewing Analysis Results"
+msgstr "Bekyk Analise-uitslae"
+
+#: templates/tutorials.html:94
+msgid "After analysis, your results will appear in a summary card."
+msgstr "Na analise sal jou uitslae in ’n opsommingskaart verskyn."
+
+#: templates/tutorials.html:95
+msgid "Click 'View Details' for in-depth insights."
+msgstr "Klik 'Sien Besonderhede' vir in-diepte insigte."
+
+#: templates/tutorials.html:96
+msgid "Access treatment suggestions and preventive measures."
+msgstr "Kry toegang tot behandelingsvoorstelle en voorkomende maatreëls."
+
+#: templates/tutorials.html:102
+msgid "Changing Your Password"
+msgstr "Verander jou wagwoord"
+
+#: templates/tutorials.html:105
+msgid "Navigate to 'Account' from the top menu."
+msgstr "Gaan na 'Rekening' vanaf die boonste kieslys."
+
+#: templates/tutorials.html:106
+msgid "Click 'Change Password'."
+msgstr "Klik 'Verander Wagwoord'."
+
+#: templates/tutorials.html:107
+msgid "Enter your current and new password, then confirm."
+msgstr "Voer jou huidige en nuwe wagwoord in en bevestig dit."
+
+#: templates/tutorials.html:108
+msgid "Click 'Save' to update your password securely."
+msgstr "Klik 'Stoor' om jou wagwoord veilig by te werk."
+
+msgid "Resource Center"
+msgstr "Hulpbron Sentrum"
+
+msgid "Browse manuals, research papers, and charts to expand your knowledge. You can"
+msgstr "Blaai deur handleidings, navorsingsartikels en kaarte om jou kennis uit te brei. Jy kan"
+
+msgid "preview"
+msgstr "voorskou"
+
+msgid "download"
+msgstr "aflaai"
+
+msgid "to your device."
+msgstr "na jou toestel."
+
+msgid "Search resources..."
+msgstr "Soek hulpbronne..."
+
+msgid "All Categories"
+msgstr "Alle Kategorieë"
+
+msgid "Manuals"
+msgstr "Handleidings"
+
+msgid "Charts"
+msgstr "Kaarte"
+
+msgid "Farming Guides"
+msgstr "Boerderygidse"
+
+msgid "Preview"
+msgstr "Voorskou"
+
+msgid "Download"
+msgstr "Aflaai"
+
+msgid "No resources available right now. Check back soon!"
+msgstr "Geen hulpbronne beskikbaar tans nie. Kom gou weer kyk!"
+
+msgid "Crop Disease Manual"
+msgstr "Handleiding vir Gewas Siektes"
+
+msgid "Guide to identifying and managing common crop diseases."
+msgstr "Gids vir die identifisering en bestuur van algemene gewassiektes."
+
+msgid "Weed Control Chart"
+msgstr "Onkruidbeheer Grafiek"
+
+msgid "Chart showing eco-friendly weed control strategies."
+msgstr "Grafiek wat omgewingsvriendelike onkruidbeheerstrategieë wys."
+
+msgid "Soil Health Research"
+msgstr "Grondgesondheid Navorsing"
+
+msgid "Research paper on soil monitoring and fertility improvement."
+msgstr "Navorsingsdokument oor grondmonitering en vrugbaarheidverbetering."
+
+msgid "Sustainable Farming Guide"
+msgstr "Gids vir Volhoubare Boerdery"
+
+msgid "Practices for long-term sustainable and eco-friendly farming."
+msgstr "Praktyke vir langtermyn volhoubare en omgewingsvriendelike boerdery."

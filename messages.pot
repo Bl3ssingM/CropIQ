@@ -1,0 +1,164 @@
+# Translations template for PROJECT.
+# Copyright (C) 2025 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2025-09-21 00:06+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: app.py:236
+msgid "Preferences updated successfully!"
+msgstr ""
+
+#: app.py:400
+msgid "Please log in to access settings."
+msgstr ""
+
+#: app.py:457
+msgid "Preferences saved successfully!"
+msgstr ""
+
+#: app.py:460
+msgid "Error saving preferences: "
+msgstr ""
+
+#: templates/account.html:5 templates/account.html:62
+msgid "My Account"
+msgstr ""
+
+#: templates/account.html:33 templates/account.html:47
+#: templates/settings.html:32 templates/settings.html:49
+msgid "Home"
+msgstr ""
+
+#: templates/account.html:34 templates/account.html:49
+#: templates/settings.html:33 templates/settings.html:50
+msgid "Training"
+msgstr ""
+
+#: templates/account.html:35 templates/account.html:50
+#: templates/settings.html:34 templates/settings.html:51
+msgid "Dashboard"
+msgstr ""
+
+#: templates/account.html:36 templates/account.html:51
+#: templates/settings.html:35 templates/settings.html:52
+msgid "Account"
+msgstr ""
+
+#: templates/account.html:37 templates/account.html:52
+#: templates/settings.html:36 templates/settings.html:53
+msgid "Sign Out"
+msgstr ""
+
+#: templates/account.html:48
+msgid "Diagnostics"
+msgstr ""
+
+#: templates/account.html:65
+msgid "Account Overview"
+msgstr ""
+
+#: templates/account.html:66
+msgid "Name"
+msgstr ""
+
+#: templates/account.html:67
+msgid "Email"
+msgstr ""
+
+#: templates/account.html:68
+msgid "Role"
+msgstr ""
+
+#: templates/account.html:68
+msgid "Farmer"
+msgstr ""
+
+#: templates/account.html:69
+msgid "Subscription"
+msgstr ""
+
+#: templates/account.html:69
+msgid "Free"
+msgstr ""
+
+#: templates/account.html:74
+msgid "Update Profile"
+msgstr ""
+
+#: templates/account.html:75
+msgid "Edit your personal and contact information."
+msgstr ""
+
+#: templates/account.html:78
+msgid "Change Password"
+msgstr ""
+
+#: templates/account.html:79
+msgid "Update your password for enhanced security."
+msgstr ""
+
+#: templates/account.html:82
+msgid "Usage History"
+msgstr ""
+
+#: templates/account.html:83
+msgid "See your recent crop analyses and uploads."
+msgstr ""
+
+#: templates/account.html:86 templates/settings.html:64
+msgid "Preferences"
+msgstr ""
+
+#: templates/account.html:87
+msgid "Set your preferred language, crop types, and notifications."
+msgstr ""
+
+#: templates/settings.html:5
+msgid "CropIQ - Preferences"
+msgstr ""
+
+#: templates/settings.html:85
+msgid "Enable Dark Mode"
+msgstr ""
+
+#: templates/settings.html:91
+msgid "Preferred Language"
+msgstr ""
+
+#: templates/settings.html:101
+msgid "Crop Types"
+msgstr ""
+
+#: templates/settings.html:112
+msgid "Notifications"
+msgstr ""
+
+#: templates/settings.html:115
+msgid "Email Notifications"
+msgstr ""
+
+#: templates/settings.html:119
+msgid "SMS Notifications"
+msgstr ""
+
+#: templates/settings.html:124
+msgid "Save Preferences"
+msgstr ""
+
+#: templates/settings.html:125
+msgid "Cancel"
+msgstr ""
+
