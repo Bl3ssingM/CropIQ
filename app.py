@@ -2,12 +2,115 @@ import os
 import base64
 import requests
 import markdown
-from datetime import datetime, timezone
+import re
+from datetime import datetime, timezone, timedelta
+from functools import lru_cache
 from flask import (
     Flask, render_template, request,
     redirect, url_for, session, send_from_directory, jsonify
 )
 from dotenv import load_dotenv
+
+# Global cache for video recommendations
+video_cache = {}
+
+def clear_old_cache_entries():
+    """Clear cache entries older than 1 hour"""
+    current_time = datetime.now()
+    expired_keys = [k for k, v in video_cache.items() 
+                   if current_time - v['timestamp'] > timedelta(hours=1)]
+    for k in expired_keys:
+        video_cache.pop(k)
+
+@lru_cache(maxsize=100)
+def get_relevant_keywords(analysis_text):
+    """Get relevant keywords for an analysis"""
+    if not analysis_text:
+        return ""
+        
+    try:
+        gemini_prompt = (
+            "Based on this crop analysis result, suggest 2-3 relevant keywords "
+            "for searching educational farming videos. Focus on the specific "
+            "crop issues, treatments, or techniques mentioned. Return only the "
+            "keywords separated by spaces, no other text:\n\n" + analysis_text
+        )
+
+        gemini_payload = {
+            "contents": [{
+                "parts": [{"text": gemini_prompt}]
+            }]
+        }
+
+        response = requests.post(
+            GEMINI_API_URL,
+            headers={"Content-Type": "application/json"},
+            json=gemini_payload,
+            timeout=10
+        )
+        response.raise_for_status()
+        gemini_reply = response.json()
+        return (
+            gemini_reply.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", "").strip()
+        )
+    except Exception as e:
+        print("Gemini API error:", e)
+        return ""
+
+def batch_check_relevance(videos, analysis_context):
+    """Check relevance of multiple videos in a single API call"""
+    if not videos or not analysis_context:
+        return [True] * len(videos)
+    
+    try:
+        # Prepare a batch of videos for analysis
+        video_texts = []
+        for i, video in enumerate(videos, 1):
+            snippet = video.get("snippet", {})
+            title = snippet.get("title", "").replace("\n", " ")
+            desc = snippet.get("description", "").replace("\n", " ")[:200]  # Truncate long descriptions
+            video_texts.append(f"Video {i}: {title} - {desc}")
+        
+        prompt = f"""
+        Given this farming analysis context: {analysis_context[:500]}
+        
+        For each video below, respond with only 'yes' or 'no' based on its relevance to the farming context.
+        Return answers as a comma-separated list. Example: 'yes,no,yes'
+        
+        {chr(10).join(video_texts)}
+        """
+
+        response = requests.post(
+            GEMINI_API_URL,
+            headers={"Content-Type": "application/json"},
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=10
+        )
+        response.raise_for_status()
+        
+        result = response.json()
+        answers = (
+            result.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", "").strip()
+        )
+        
+        # Parse comma-separated responses
+        relevance = [ans.strip().lower() == "yes" for ans in answers.split(",")]
+        
+        # If we got fewer responses than videos, assume remaining are relevant
+        while len(relevance) < len(videos):
+            relevance.append(True)
+            
+        return relevance[:len(videos)]  # Truncate if we got too many responses
+        
+    except Exception as e:
+        print("Batch relevance check error:", e)
+        return [True] * len(videos)  # On error, consider all videos relevant
 
 from flask import render_template, request, redirect, url_for, flash, session
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -25,6 +128,17 @@ app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "supersecretkey")
 app.config["UPLOAD_FOLDER"] = "uploads"
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+# Serve uploaded files from the uploads directory
+@app.route('/uploads/<path:filename>')
+def uploaded_file(filename):
+    """Return uploaded file from the uploads directory."""
+    try:
+        return send_from_directory(app.config.get("UPLOAD_FOLDER", "uploads"), filename)
+    except Exception as e:
+        # Return a 404 if file not found or any other issue occurs
+        return ("File not found", 404)
+
 
 from flask_babel import Babel, get_locale
 
@@ -68,6 +182,98 @@ GEMINI_API_URL = f"https://generativelanguage.googleapis.com/v1/models/{GEMINI_M
 LANG_MAP = {"en": "English", "af": "Afrikaans", "zu": "Zulu"} 
 
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
+
+# Video recommendation caching and helper functions
+_video_cache = {}
+
+def _clear_old_cache():
+    """Remove cached video entries older than 1 hour"""
+    current_time = datetime.now()
+    expired = [k for k, v in _video_cache.items() 
+              if current_time - v['timestamp'] > timedelta(hours=1)]
+    for k in expired:
+        _video_cache.pop(k)
+
+def _get_video_keywords(analysis_text):
+    """Extract relevant keywords from analysis text"""
+    if not analysis_text:
+        return ""
+    
+    try:
+        prompt = (
+            "Based on this crop analysis result, suggest 2-3 relevant keywords "
+            "for searching educational farming videos. Focus on specific crop issues, "
+            "treatments, or techniques mentioned. Return only keywords separated by "
+            "spaces, no other text:\n\n" + analysis_text
+        )
+        
+        response = requests.post(
+            GEMINI_API_URL,
+            headers={"Content-Type": "application/json"},
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=5
+        )
+        response.raise_for_status()
+        
+        result = response.json()
+        return (
+            result.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", "").strip()
+        )
+    except Exception as e:
+        print("Keyword extraction error:", e)
+        return ""
+
+def _filter_videos(videos, context):
+    """Filter videos based on relevance to context"""
+    if not videos or not context:
+        return videos[:10]
+    
+    try:
+        # Prepare video summaries for batch processing
+        summaries = [
+            f"Video {i+1}: {v['snippet']['title']}"
+            for i, v in enumerate(videos)
+        ]
+        
+        prompt = f"""
+        Context: {context[:300]}...
+        
+        For each video, reply only with yes/no for relevance to the farming context.
+        Format: comma-separated list (e.g., 'yes,no,yes')
+        
+        {chr(10).join(summaries)}
+        """
+        
+        response = requests.post(
+            GEMINI_API_URL,
+            headers={"Content-Type": "application/json"},
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=5
+        )
+        response.raise_for_status()
+        
+        result = response.json()
+        answers = (
+            result.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", "").strip()
+        ).split(",")
+        
+        # Filter videos based on relevance
+        relevant_videos = [
+            video for video, ans in zip(videos, answers + ["yes"] * len(videos))
+            if ans.strip().lower() == "yes"
+        ]
+        
+        return relevant_videos[:6]
+        
+    except Exception as e:
+        print("Video filtering error:", e)
+        return videos[:6]
 
 # --- Helper: map diagnosis text to video category ---
 def map_text_to_category(text):
@@ -211,8 +417,8 @@ def _build_category_query(category, q):
 
 def search_youtube(q="", category=None, page_token=None, max_results=6):
     """
-    Uses YouTube Data API v3 search.list and videos.list to return
-    embeddable videos matching query + category.
+    Fetches embeddable YouTube videos (data only).
+    Returns a dict: {"items": [...], "details": {...}}
     """
     if not YOUTUBE_API_KEY:
         raise RuntimeError("Missing YOUTUBE_API_KEY environment variable")
@@ -226,7 +432,7 @@ def search_youtube(q="", category=None, page_token=None, max_results=6):
         "part": "snippet",
         "q": query,
         "type": "video",
-        "videoEmbeddable": "true",   # only embeddable videos
+        "videoEmbeddable": "true",
         "maxResults": max_results,
         "key": YOUTUBE_API_KEY
     }
@@ -250,105 +456,368 @@ def search_youtube(q="", category=None, page_token=None, max_results=6):
         vd_resp = requests.get(videos_url, params=vd_params, timeout=10)
         vd_resp.raise_for_status()
         for v in vd_resp.json().get("items", []):
-            video_details[v["id"]] = v  # keyed by videoId
+            video_details[v["id"]] = v
 
-    results = []
-    for it in items:
-        vid = it.get("id", {}).get("videoId")
-        if not vid:
-            continue
-        snip = it.get("snippet", {})
-        det = video_details.get(vid, {})
-        status = det.get("status", {})
-        # optional: double-check embeddable status (should be true)
-        embeddable = status.get("embeddable", True)
+    return {"items": items, "details": video_details}
 
-        results.append({
-            "videoId": vid,
-            "title": snip.get("title"),
-            "description": snip.get("description"),
-            "thumbnail": snip.get("thumbnails", {}).get("high", snip.get("thumbnails", {}).get("default")),
-            "channelTitle": snip.get("channelTitle"),
-            "publishedAt": snip.get("publishedAt"),
-            "duration": det.get("contentDetails", {}).get("duration"),   # ISO 8601
-            "viewCount": det.get("statistics", {}).get("viewCount"),
-            "embeddable": embeddable
-        })
+# Define your categories and associated keywords
+CATEGORY_KEYWORDS = {
+    "weed management": ["weed", "grass", "herbicide", "invasive plant"],
+    "pest and disease": ["pest", "disease", "insect", "fungus", "infection", "blight"],
+    "soil monitoring": ["soil", "moisture", "nutrients", "fertility", "ph", "texture"]
+}
 
-    return {
-        "items": results,
-        "nextPageToken": data.get("nextPageToken"),
-        "prevPageToken": data.get("prevPageToken"),
-        "totalResults": data.get("pageInfo", {}).get("totalResults")
-    }
+def extract_analysis_categories(analysis_text):
+    """
+    Returns a list of categories that match the analysis text.
+    """
+    analysis_lower = analysis_text.lower()
+    matched_categories = []
+
+    for category, keywords in CATEGORY_KEYWORDS.items():
+        for kw in keywords:
+            if kw in analysis_lower:
+                matched_categories.append(category)
+                break
+
+    return matched_categories
+
+from hashlib import sha1
+import google.generativeai as genai
+import json
 
 @app.route("/training/videos")
 def video_library():
     if "user_email" not in session:
         return redirect(url_for("home"))
 
-    query = request.args.get("q", "")
-    category = request.args.get("category", "")
+    import os, json, re, requests
+    from datetime import datetime, timedelta, timezone
+    from google.cloud import firestore
+    import google.generativeai as genai
 
-    # If no search query and no category, show default videos
-    if not query and not category:
-        # Default query for initial load
-        query = "crop pest disease weed soil monitoring sustainable farming"
-        category = None
+    user_email = session["user_email"]
+    selected_category = request.args.get("category", "").strip().lower()
+    query = request.args.get("q", "").strip()
 
-    # Fetch videos via YouTube API
-    url = "https://www.googleapis.com/youtube/v3/search"
-    params = {
-        "part": "snippet",
-        "q": query or category,
-        "type": "video",
-        "maxResults": int(request.args.get("maxResults", 6)),
-        "key": os.getenv("YOUTUBE_API_KEY")
-    }
-    r = requests.get(url, params=params)
-    data = r.json()
+    CACHE_FILE = "video_cache.json"
+    CACHE_TTL = timedelta(hours=1)  # cache expiry time
 
-    videos = []
-    for item in data.get("items", []):
-        videos.append({
-            "videoId": item["id"]["videoId"],
-            "title": item["snippet"]["title"],
-            "description": item["snippet"].get("description", ""),
-            "thumbnail": item["snippet"]["thumbnails"]["medium"]
+    # --- Cache utilities ---
+    def load_cache():
+        if os.path.exists(CACHE_FILE):
+            try:
+                with open(CACHE_FILE, "r") as f:
+                    data = json.load(f)
+                    for k in data:
+                        ts = data[k]['timestamp']
+                        data[k]['timestamp'] = datetime.fromisoformat(ts).astimezone(timezone.utc)
+                    return data
+            except Exception as e:
+                print("Error loading cache:", e)
+        return {}
+
+    def save_cache(cache):
+        try:
+            serializable = {
+                k: {"videos": v["videos"], "timestamp": v["timestamp"].isoformat()}
+                for k, v in cache.items()
+            }
+            with open(CACHE_FILE, "w") as f:
+                json.dump(serializable, f)
+        except Exception as e:
+            print("Error saving cache:", e)
+
+    def clear_old_cache_entries(cache):
+        now = datetime.now(timezone.utc)
+        expired = [k for k, v in cache.items() if now - v['timestamp'] > CACHE_TTL]
+        for k in expired:
+            cache.pop(k)
+        return cache
+
+    # --- Fetch recent analyses ---
+    try:
+        user_docs = (
+            db.collection("analysis_results")
+            .where("email", "==", user_email)
+            .order_by("timestamp", direction=firestore.Query.DESCENDING)
+            .limit(10)
+            .stream()
+        )
+        analyses = [
+            {"result": d.to_dict().get("result", ""), "timestamp": d.to_dict().get("timestamp")}
+            for d in user_docs if d.to_dict().get("result")
+        ]
+    except Exception as e:
+        print("Firestore error:", e)
+        analyses = []
+
+    if not analyses:
+        return render_template(
+            "videos.html",
+            videos=[],
+            notice=_("Please analyze your crops first to get personalized video recommendations! 🌱")
+        )
+
+    # --- Select analysis based on category ---
+    if not selected_category:
+        # When no category is selected
+        return render_template(
+            "videos.html",
+            videos=[],
+            notice=_("Please select a video category above to start watching related farming videos! 🎥")
+        )
+    elif selected_category == "all":
+        selected_analysis = " ".join(a["result"] for a in analyses[:5])
+        latest_analysis_ts = max(a["timestamp"] for a in analyses)
+        category_context = "all"
+    else:
+        category_context = selected_category
+        selected_item = next(
+            (a for a in analyses if category_context in a["result"].lower()), None
+        )
+        if not selected_item:
+            return render_template(
+                "videos.html",
+                videos=[],
+                notice=_(f"No videos found for '{category_context}'. Try selecting a different category.")
+            )
+        selected_analysis = selected_item["result"]
+        latest_analysis_ts = selected_item["timestamp"]
+
+    # --- Ensure timestamp is timezone-aware ---
+    if latest_analysis_ts.tzinfo is None:
+        latest_analysis_ts = latest_analysis_ts.replace(tzinfo=timezone.utc)
+    else:
+        latest_analysis_ts = latest_analysis_ts.astimezone(timezone.utc)
+
+    # --- Handle caching ---
+    video_cache = clear_old_cache_entries(load_cache())
+    cache_key = f"{user_email}_{selected_category}_{query}"
+
+    if cache_key in video_cache and video_cache[cache_key]["timestamp"] >= latest_analysis_ts:
+        print(f"✅ Returning cached videos for {cache_key}")
+        videos = video_cache[cache_key]["videos"]
+        notice = _(f"(From cache) Videos are based on your most recent {category_context}-related analysis.")
+        return render_template("videos.html", videos=videos, notice=notice)
+
+    # --- Check relevance and get keywords with Gemini ---
+    try:
+        model = genai.GenerativeModel("gemini-2.5-flash")
+        prompt = f"""
+        You are an agricultural expert.
+        Analysis: {selected_analysis}
+        Selected Category: "{category_context}"
+
+        First, determine if this analysis is RELEVANT to the selected category.
+        Then format your response as JSON:
+        {{
+          "is_relevant": true/false,
+          "reason": "Brief explanation why it is/isn't relevant",
+          "search_query_keywords": ["keyword 1", "keyword 2", "keyword 3"] // Only if relevant
+        }}
+
+        Examples:
+        - If analysis is about weeds but category is "pest", return is_relevant: false
+        - If analysis is about soil pH and category is "soil", return is_relevant: true
+        - If analysis isn't about farming at all, return is_relevant: false
+        """
+        response = model.generate_content(
+            prompt,
+            generation_config=genai.GenerationConfig(response_mime_type="application/json")
+        )
+        text = response.text.strip()
+        match = re.search(r'\{[\s\S]*\}', text)
+        data = json.loads(match.group(0)) if match else {}
+
+        chosen_summary = data.get("chosen_analysis_summary", "").strip()
+        detected_category = data.get("detected_category", category_context)
+        keywords = data.get("search_query_keywords", [])
+
+        if isinstance(keywords, str):
+            try:
+                keywords = json.loads(keywords)
+            except Exception:
+                keywords = [keywords]
+
+        # Clean keywords and keep short
+        keywords = [re.sub(r'\*\*|\*', '', k).strip() for k in keywords if k.strip()]
+        selected_keywords = keywords[:2] if len(keywords) > 1 else keywords
+
+        if query:
+            search_query = f"{query} {selected_keywords[0]}" if selected_keywords else query
+        else:
+            search_query = selected_keywords[0] if selected_keywords else category_context
+
+    except Exception as e:
+        print("⚠️ Gemini reasoning error:", e)
+        chosen_summary = selected_analysis[:200]
+        detected_category = category_context
+        search_query = "crop pest control"
+
+    # --- Fetch YouTube videos ---
+    try:
+        url = "https://www.googleapis.com/youtube/v3/search"
+        params = {
+            "part": "snippet",
+            "q": search_query,
+            "type": "video",
+            "maxResults": 12,
+            "key": os.getenv("YOUTUBE_API_KEY"),
+            "relevanceLanguage": session.get("language", "en"),
+            "order": "relevance",
+            "videoEmbeddable": "true",
+        }
+
+        print("📺 YouTube query being sent:")
+        print("Query string:", params["q"])
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        items = response.json().get("items", [])
+
+        # --- Retry with fallback if empty ---
+        if not items:
+            fallback_query = f"{detected_category} farming tips"
+            print(f"⚙️ No results, retrying with fallback query: {fallback_query}")
+            params["q"] = fallback_query
+            response = requests.get(url, params=params, timeout=10)
+            response.raise_for_status()
+            items = response.json().get("items", [])
+
+        if not items:
+            if selected_category:
+                return render_template(
+                    "videos.html",
+                    videos=[],
+                    notice=_("No relevant videos found for the selected category.")
+                )
+            else:
+                return render_template(
+                    "videos.html",
+                    videos=[],
+                    notice=_("Please select a video category above to start watching related farming videos! 🎥")
+                )
+
+        videos = [
+            {
+                "videoId": v["id"]["videoId"],
+                "title": v["snippet"]["title"],
+                "description": v["snippet"].get("description", ""),
+                "thumbnail": v["snippet"]["thumbnails"]["medium"],
+            }
+            for v in items
+        ]
+
+        # --- Cache results ---
+        video_cache[cache_key] = {"videos": videos, "timestamp": datetime.now(timezone.utc)}
+        save_cache(video_cache)
+
+        notice = _(f"Videos are based on your most recent {detected_category}-related analysis.")
+        return render_template("videos.html", videos=videos, notice=notice)
+
+    except Exception as e:
+        print("Video fetch error:", e)
+        return render_template(
+            "videos.html",
+            videos=[],
+            notice=_("Error fetching videos. Please try again later.")
+        )
+
+    
+@app.route("/api/suggest-videos")
+def suggest_videos():
+    if "user_email" not in session:
+        return jsonify({"error": "Please log in first."}), 401
+
+    user_email = session["user_email"]
+    category = (request.args.get("category") or "").strip().lower()
+
+    # --- Fetch user analyses ---
+    try:
+        docs = (
+            db.collection("analysis_results")
+            .where("email", "==", user_email)
+            .order_by("timestamp", direction=firestore.Query.DESCENDING)
+            .limit(10)
+            .stream()
+        )
+        analyses = [doc.to_dict() for doc in docs]
+    except Exception as e:
+        return jsonify({"error": f"Firestore error: {str(e)}"}), 500
+
+    # --- No analyses case ---
+    if not analyses:
+        return jsonify({
+            "videos": [],
+            "notice": (
+                "You haven't analyzed any crops yet. "
+                "Upload one in Diagnostics to get video recommendations!"
+            )
         })
 
-    return render_template("videos.html", videos=videos)
+    # --- Build Gemini prompt ---
+    combined_text = " ".join([a.get("result", "") for a in analyses])
+    prompt = (
+        f"Summarize the key farming topic or issue from this {category or 'general'} analysis "
+        f"as a few words suitable for a YouTube search query:\n\n{combined_text}"
+    )
 
-@app.route("/training/tutorials")
-def tutorials():
-    if "user_email" not in session:
-        return redirect(url_for("home"))
-    return render_template("tutorials.html")
+    try:
+        gemini_payload = {"contents": [{"parts": [{"text": prompt}]}]}
+        response = requests.post(
+            GEMINI_API_URL,
+            headers={"Content-Type": "application/json"},
+            json=gemini_payload
+        )
+        gemini_reply = response.json()
+        topic = (
+            gemini_reply.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", f"{category or 'farming'} tips")
+            .strip()
+        )
+    except Exception:
+        topic = f"{category or 'farming'} tips"
 
-@app.route("/training/videos")
-def training_videos():
-    if "user_email" not in session:
-        return redirect(url_for("home"))
+    # --- Fetch videos from YouTube ---
+    try:
+        raw = search_youtube(q=topic, max_results=6)
+        items = raw.get("items", [])
+        videos = []
 
-    query = request.args.get("q")
-    category = request.args.get("category")
+        for it in items:
+            vid = it.get("id", {}).get("videoId")
+            snippet = it.get("snippet", {})
+            if vid:
+                videos.append({
+                    "videoId": vid,
+                    "title": snippet.get("title", ""),
+                    "description": snippet.get("description", ""),
+                    "thumbnail": snippet.get("thumbnails", {}).get("medium", {"url": ""})
+                })
 
-    # default suggestions
-    if not query:
-        query = "crop pest disease weed soil monitoring sustainable farming"
+        # --- No related videos found ---
+        if not videos:
+            if category:
+                return jsonify({
+                    "videos": [],
+                    "notice": "No related videos found. Try analyzing another crop or category!"
+                })
+            else:
+                return jsonify({
+                    "videos": [],
+                    "notice": "Please select a category above to view relevant farming videos! 🎥"
+                })
 
-    # refine query based on filter
-    if category == "pest":
-        query += " pest disease management"
-    elif category == "weed":
-        query += " weed control"
-    elif category == "soil":
-        query += " soil monitoring"
-    elif category == "sustainable":
-        query += " sustainable agriculture"
+        # --- Successful return ---
+        return jsonify({
+            "query": topic,
+            "videos": videos
+        })
 
-    videos = search_youtube(query, max_results=6)
-    return render_template("videos.html", videos=videos.get("items", []))
+    except Exception as e:
+        return jsonify({"error": f"YouTube API error: {str(e)}"}), 500
 
 from flask_babel import _, get_locale
 @app.route("/training/resources")
@@ -489,9 +958,6 @@ def change_password():
             return redirect(url_for('change_password'))
 
         try:
-            # 🚨 Firebase Admin SDK cannot re-authenticate a user.
-            # You should verify current_password client-side (via Firebase client SDK).
-            # On the server, we can only force a reset/update.
             firebase_auth.update_user(uid, password=new_password)
 
             flash(_("Your password has been updated successfully."), "success")
@@ -501,7 +967,6 @@ def change_password():
             flash(_("Error updating password: %(error)s", error=str(e)), "error")
             return redirect(url_for('change_password'))
 
-    # GET request → render form
     return render_template('change-password.html')
 
 
@@ -546,8 +1011,6 @@ def update_profile():
         return redirect(url_for('home'))
 
     uid = session['user_uid']
-
-    # Load user data (same as before)
     try:
         user_doc = db.collection('users').document(uid).get()
         if user_doc.exists:
@@ -604,7 +1067,6 @@ def update_profile():
 
     return render_template('update_profile.html', user=user)
 
-
 from flask_babel import _
 
 @app.route('/settings', methods=['GET', 'POST'])
@@ -614,8 +1076,6 @@ def settings():
         return redirect(url_for('home'))
 
     uid = session['user_uid']
-
-    # Load user preferences from Firestore
     try:
         user_doc = db.collection('users').document(uid).get()
         if user_doc.exists:
@@ -627,7 +1087,6 @@ def settings():
         print(f"Error loading preferences: {e}")
         prefs = {}
 
-    # Set defaults from Firestore or session
     preferences = {
         'darkmode': prefs.get('darkmode', session.get('darkmode', 'disabled')),
         'language': prefs.get('language', session.get('language', 'en')),
@@ -642,7 +1101,6 @@ def settings():
     }
 
     if request.method == 'POST':
-        # Update session from form
         language = request.form.get('language', 'en')
         darkmode = 'enabled' if request.form.get('darkmode') == 'enabled' else 'disabled'
         crop_types = request.form.getlist('crop_types') or ['wheat', 'corn', 'soy']
@@ -656,7 +1114,6 @@ def settings():
         session['crop_types'] = crop_types
         session['notifications'] = notifications
 
-        # Save to Firestore
         try:
             db.collection('users').document(uid).set({
                 'preferences': {
@@ -672,7 +1129,6 @@ def settings():
         except Exception as e:
             flash(_('Error saving preferences: ') + str(e), 'error')
 
-    # Always render template for GET or if POST fails
     return render_template('settings.html', user=user, languages=LANGUAGES, _=_)
 
 @app.route('/api/save-preferences', methods=['POST'])
@@ -837,30 +1293,23 @@ def result():
 
     return render_template("result.html", result=result_html, image_filename=image_filename)
 
-
-@app.route("/uploads/<filename>")
-def uploaded_file(filename):
-    return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
-
-import re
-
 def clean_markdown(text):
     text = text.strip()
-    text = re.sub(r'\r\n|\r', '\n', text) 
-    text = re.sub(r'\n{3,}', '\n\n', text)  
+    text = re.sub(r'\r\n|\r', '\n', text)
+    text = re.sub(r'\n{3,}', '\n\n', text)
     return text
-
-import json
-import markdown
-from flask import request, session, jsonify
-import requests
 
 @app.route("/api/chat", methods=["POST"])
 def chat_about_result():
     if "user_email" not in session:
         return jsonify({"answer": "⚠️ Please log in first."}), 401
 
-    question = request.json.get("question", "").strip()
+    question = None
+    if request.is_json:
+        question = request.json.get("question", "").strip()
+    else:
+        question = request.form.get("question", "").strip()
+
     if not question:
         return jsonify({"answer": "❓ Please enter a valid question."}), 400
 
@@ -880,9 +1329,9 @@ def chat_about_result():
         "1. 💬 If the user is being friendly or says hello, respond casually with a greeting.\n"
         "2. 🌿 If the question is about the **current analysis type**, answer clearly and helpfully.\n"
         "3. 🚫 If the question is about a **different analysis type**, respond kindly with:\n"
-        f"   “This result is for **{functionality}** only. Please upload a new image.”\n"
+        f"   'This result is for **{functionality}** only. Please upload a new image.'\n"
         "4. ❓ If unrelated to farming, respond playfully like:\n"
-        "   “I’m your friendly farming assistant 🤖🌾 here to help with crop analysis!”\n\n"
+        "   'I’m your friendly farming assistant 🤖🌾 here to help with crop analysis!'\n\n"
         "When answering:\n"
         "- Use short headings/bullets\n"
         "- Add emojis 😊\n"
@@ -900,7 +1349,8 @@ def chat_about_result():
         response = requests.post(
             GEMINI_API_URL,
             headers={"Content-Type": "application/json"},
-            json=payload
+            json=payload,
+            timeout=10
         )
         response.raise_for_status()
         gemini_reply = response.json()
@@ -978,7 +1428,6 @@ def get_tip():
     now = datetime.now(timezone.utc)
 
     try:
-        # Check if user has uploaded at least one analysis
         user_analysis = list(
             db.collection("analysis_results")
             .where("email", "==", user_email)
@@ -991,7 +1440,6 @@ def get_tip():
                 "tip": "🌱 No tip available yet. Upload an image to get personalized advice!"
             })
 
-        # Only proceed if analysis exists
         tip_doc_ref = db.collection("user_tips").document(user_email)
         tip_doc = tip_doc_ref.get()
 
@@ -1061,6 +1509,7 @@ def generate_farming_tip(user_email):
     except Exception as e:
         print("⚠️ Gemini API Error:", e)
         return "Unable to fetch tip at the moment."
+    
 @app.route("/dashboard")
 def dashboard():
     if "user_email" not in session:
@@ -1122,14 +1571,11 @@ def view_analysis(doc_id):
 
         data = doc.to_dict()
 
-        # Optional: check if the document belongs to the logged-in user
         if data["email"] != session["user_email"]:
             return "Unauthorized", 403
 
-        # Convert Markdown to HTML for the result field
         result_html = markdown.markdown(data.get("result", ""))
 
-        # Add the converted HTML to data or send separately
         return render_template("analysis_detail.html", analysis=data, result_html=result_html)
 
     except Exception as e:
@@ -1152,14 +1598,22 @@ def history():
     analyses = []
     for doc in docs:
         data = doc.to_dict()
+        ts = data.get("timestamp")
+        try:
+            if hasattr(ts, "to_datetime"):
+                ts = ts.to_datetime()
+            elif not isinstance(ts, datetime):
+                ts = None
+        except Exception:
+            ts = None
+
         analyses.append({
             "id": doc.id,
             "task": data.get("task", "Unknown Task"),
             "image_filename": data.get("image_filename"),
             "result": data.get("result"),
-            "timestamp": data.get("timestamp")
+            "timestamp": ts
         })
-
     return render_template("history.html", analyses=analyses)
 
 @app.route("/toggle-darkmode", methods=["POST"])
@@ -1172,13 +1626,11 @@ def toggle_darkmode():
     darkmode = data.get('darkmode', 'disabled')
 
     try:
-        # Update Firestore
         db.collection('users').document(uid).set({
             'preferences': {'darkmode': darkmode},
             'lastUpdated': firestore.SERVER_TIMESTAMP
         }, merge=True)
 
-        # Update session
         session['darkmode'] = darkmode
 
         return jsonify({'status': 'success', 'message': 'Dark mode toggled successfully!'}), 200

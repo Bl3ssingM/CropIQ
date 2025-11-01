@@ -133,12 +133,16 @@
     {% endwith %}
 
     <!-- Preferences Form -->
-    <div class="card">
+    <div class="settings-container">
+      <div class="settings-header">
+        <h2>{{ _('Preferences') }}</h2>
+      </div>
+
       <form method="POST" action="{{ url_for('settings') }}">
         <!-- Language -->
-        <div class="mb-4">
-          <label for="language" class="label-black">{{ _('Preferred Language') }}</label>
-          <select name="language" id="language" class="select-input">
+        <div class="settings-group">
+          <label for="language" class="settings-label">{{ _('Preferred Language') }}</label>
+          <select name="language" id="language" class="settings-select">
             {% for code, name in languages.items() %}
               <option value="{{ code }}" {% if user.preferences.language == code %}selected{% endif %}>{{ name }}</option>
             {% endfor %}
@@ -146,32 +150,38 @@
         </div>
 
         <!-- Crop Types -->
-        <div class="mb-4">
-          <label class="label-black font-medium mb-2 block">{{ _('Crop Types') }}</label>
+        <div class="settings-group">
+          <label class="settings-label">{{ _('Crop Types') }}</label>
           {% for crop in ['wheat', 'corn', 'soy'] %}
-            <label class="flex items-center">
-              <input type="checkbox" name="crop_types" value="{{ crop }}" class="mr-2" {% if crop in session.get('crop_types', ['wheat','corn','soy']) %}checked{% endif %}>
-              {{ _(crop.capitalize()) }}
-            </label>
+            <div class="settings-option">
+              <label class="flex items-center">
+                <input type="checkbox" name="crop_types" value="{{ crop }}" class="settings-checkbox" {% if crop in session.get('crop_types', ['wheat','corn','soy']) %}checked{% endif %}>
+                {{ _(crop.capitalize()) }}
+              </label>
+            </div>
           {% endfor %}
         </div>
 
         <!-- Notifications -->
-        <div class="mb-6">
-          <label class="label-black font-medium mb-2 block">{{ _('Notifications') }}</label>
-          <label class="flex items-center">
-            <input type="checkbox" name="notify_email" class="mr-2" {% if session.get('notifications', {}).get('email', True) %}checked{% endif %}>
-            {{ _('Email Notifications') }}
-          </label>
-          <label class="flex items-center">
-            <input type="checkbox" name="notify_sms" class="mr-2" {% if session.get('notifications', {}).get('sms', False) %}checked{% endif %}>
-            {{ _('SMS Notifications') }}
-          </label>
+        <div class="settings-group">
+          <label class="settings-label">{{ _('Notifications') }}</label>
+          <div class="settings-option">
+            <label class="flex items-center">
+              <input type="checkbox" name="notify_email" class="settings-checkbox" {% if session.get('notifications', {}).get('email', True) %}checked{% endif %}>
+              {{ _('Email Notifications') }}
+            </label>
+          </div>
+          <div class="settings-option">
+            <label class="flex items-center">
+              <input type="checkbox" name="notify_sms" class="settings-checkbox" {% if session.get('notifications', {}).get('sms', False) %}checked{% endif %}>
+              {{ _('SMS Notifications') }}
+            </label>
+          </div>
         </div>
 
-        <div class="flex space-x-3">
-          <button type="submit" class="btn btn-success">{{ _('Save Preferences') }}</button>
-          <a href="/account" class="btn btn-secondary">{{ _('Cancel') }}</a>
+        <div class="settings-buttons">
+          <a href="/account" class="settings-cancel">{{ _('Cancel') }}</a>
+          <button type="submit" class="settings-save">{{ _('Save Preferences') }}</button>
         </div>
       </form>
     </div>

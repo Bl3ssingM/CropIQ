@@ -1,11 +1,5 @@
 <!DOCTYPE html>
 <html lang="{{ session.get('language', 'en') }}">
-<head>
-  <meta charset="UTF-8">
-  <title>CropIQ - {{ _('My Account') }}</title>
-  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <script>
     (function() {
       try {
@@ -19,7 +13,11 @@
       }
     })();
   </script>
-
+<head>
+  <meta charset="UTF-8">
+  <title>CropIQ - {{ _('My Account') }}</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>

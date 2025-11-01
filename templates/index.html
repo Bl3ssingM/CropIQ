@@ -302,37 +302,25 @@
     <div class="cards">
       <div class="card" role="button" tabindex="0" aria-label="Pest and Disease Detection">
         <h3>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right: 8px;">
-            <path d="M12,2L13.09,8.26L19,9L13.09,9.74L12,16L10.91,9.74L5,9L10.91,8.26L12,2M12,6.29L13.09,9.74L16.5,10L13.09,10.26L12,13.71L10.91,10.26L7.5,10L10.91,9.74L12,6.29M9,16C9,16.55 9.45,17 10,17H14C14.55,17 15,16.55 15,16V18H18V20H6V18H9V16Z" fill="currentColor"/>
-          </svg>
-          {{ _('Pest & Disease Detection') }}
+          {{ _('🛡️ Pest & Disease Detection') }}
         </h3>
         <p>{{ _('Assess crop-health and receive control strategies') }}</p>
       </div>
       <div class="card" role="button" tabindex="0" aria-label="Weed Management">
         <h3>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right: 8px;">
-            <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,6V8H13V6H11M11,10V18H13V10H11Z" fill="currentColor"/>
-          </svg>
-          {{ _('Weed Management') }}
+          {{ _('🌿 Weed Management') }}
         </h3>
         <p>{{ _('Identify weed species and eco-friendly control methods') }}</p>
       </div>
       <div class="card" role="button" tabindex="0" aria-label="Soil Monitoring">
         <h3>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right: 8px;">
-            <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M7,9L10,12L17,5L19,7L10,16L5,11L7,9Z" fill="currentColor"/>
-          </svg>
-          {{ _('Soil Monitoring') }}
+          {{ _('🌱 Soil Monitoring') }}
         </h3>
         <p>{{ _('Analyze physical properties and improve soil health') }}</p>
       </div>
       <div class="card" onclick="window.location.href='/training'" style="cursor: pointer;" role="button" tabindex="0" aria-label="Training and Knowledge Hub">
         <h3>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right: 8px;">
-            <path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z" fill="currentColor"/>
-          </svg>
-          {{ _('Training & Knowledge Hub') }}
+          {{ _('📘 Training & Knowledge Hub') }}
         </h3>
         <p>{{ _('Access tutorials, seasonal farming insights, and sustainable practices') }}</p>
       </div>
@@ -351,9 +339,20 @@
 
 <script>
   let selectedFile = null;
-  const fileInput = document.getElementById("fileInput");
-  const cameraInput = document.getElementById("cameraInput");
   const uploadBox = document.getElementById("upload-box");
+  
+  function handleFileSelection(e) {
+    const files = e.target.files || (e.dataTransfer && e.dataTransfer.files);
+    if (files && files.length > 0) {
+      selectedFile = files[0];
+      if (selectedFile.type.startsWith('image/')) {
+        renderPreview(selectedFile);
+      } else {
+        showError("Please select an image file.");
+        selectedFile = null;
+      }
+    }
+  }
 
   function renderPreview(file) {
     const reader = new FileReader();
@@ -365,79 +364,110 @@
         </div>
         <div class="file-name" title="${file.name}" aria-label="File name: ${file.name}">${file.name}</div>
       `;
-      addRemoveListener();
+      const removeBtn = document.getElementById("removeBtn");
+      if (removeBtn) {
+        removeBtn.addEventListener("click", resetUpload);
+      }
     };
     reader.readAsDataURL(file);
   }
 
-  function addRemoveListener() {
-    const removeBtn = document.getElementById("removeBtn");
-    if (removeBtn) {
-      removeBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        selectedFile = null;
-        fileInput.value = "";
-        cameraInput.value = "";
-        uploadBox.innerHTML = `
-          <div style="text-align: center;">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 16px; opacity: 0.7;">
-              <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" fill="currentColor"/>
+  function resetUpload(e) {
+    if (e) {
+      e.stopPropagation();
+    }
+    selectedFile = null;
+    
+    uploadBox.innerHTML = `
+      <div style="text-align: center;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 16px; opacity: 0.7;">
+          <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" fill="currentColor"/>
+        </svg>
+        <p style="margin: 8px 0; font-size: 1.1em;">{{ _('Drag and drop an image, or') }}</p>
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+          <button id="browseBtn" class="upload-btn" aria-label="Browse files">{{ _('Browse') }}</button>
+          <button id="captureBtn" class="upload-btn" aria-label="Capture with camera">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right: 8px;">
+              <path d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z" fill="currentColor"/>
             </svg>
-            <p style="margin: 8px 0; font-size: 1.1em;">Drag and drop an image, or</p>
-            <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
-              <button onclick="document.getElementById('fileInput').click()" class="upload-btn" aria-label="Browse files">Browse</button>
-              <button onclick="document.getElementById('cameraInput').click()" class="upload-btn" aria-label="Capture with camera">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right: 8px;">
-                  <path d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z" fill="currentColor"/>
-                </svg>
-                Capture
-              </button>
-            </div>
-          </div>
-          <input type="file" id="fileInput" style="display:none" accept="image/*" aria-label="File input">
-          <input type="file" id="cameraInput" style="display:none" accept="image/*" capture="environment" aria-label="Camera input">
-        `;
-        bindFileInputEvents();
+            {{ _('Capture') }}
+          </button>
+        </div>
+      </div>
+      <input type="file" id="fileInput" style="display:none" accept="image/*" aria-label="File input">
+      <input type="file" id="cameraInput" style="display:none" accept="image/*" capture="environment" aria-label="Camera input">
+    `;
+    
+    // Set up event listeners for the new elements
+    setupEventListeners();
+  }
+
+  function setupEventListeners() {
+    const fileInput = document.getElementById("fileInput");
+    const cameraInput = document.getElementById("cameraInput");
+    const browseBtn = document.getElementById("browseBtn");
+    const captureBtn = document.getElementById("captureBtn");
+
+    if (fileInput) {
+      fileInput.addEventListener("change", handleFileSelection);
+    }
+    
+    if (cameraInput) {
+      cameraInput.addEventListener("change", handleFileSelection);
+    }
+
+    if (browseBtn) {
+      browseBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        fileInput.click();
+      });
+    }
+
+    if (captureBtn) {
+      captureBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        cameraInput.click();
       });
     }
   }
 
-  function bindFileInputEvents() {
-    const fileInput = document.getElementById("fileInput");
-    const cameraInput = document.getElementById("cameraInput");
-
-    fileInput.addEventListener("change", function (e) {
-      if (e.target.files.length > 0) {
-        selectedFile = e.target.files[0];
-        renderPreview(selectedFile);
-      }
-    });
-
-    cameraInput.addEventListener("change", function (e) {
-      if (e.target.files.length > 0) {
-        selectedFile = e.target.files[0];
-        renderPreview(selectedFile);
-      }
-    });
+  // Set up drag and drop
+  function preventDefault(e) {
+    e.preventDefault();
+    e.stopPropagation();
   }
 
-  bindFileInputEvents();
+  function handleDrop(e) {
+    preventDefault(e);
+    handleFileSelection(e);
+  }
 
-  ["dragenter", "dragover", "dragleave", "drop"].forEach(eventName => {
-    uploadBox.addEventListener(eventName, (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-    }, false);
-  });
+  uploadBox.addEventListener("dragenter", preventDefault);
+  uploadBox.addEventListener("dragover", preventDefault);
+  uploadBox.addEventListener("dragleave", preventDefault);
+  uploadBox.addEventListener("drop", handleDrop);
 
-  uploadBox.addEventListener("drop", (e) => {
+  // Initialize the upload functionality
+  resetUpload();
+
+  function preventDefault(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function handleDrop(e) {
+    preventDefault(e);
     const files = e.dataTransfer.files;
     if (files.length > 0) {
       selectedFile = files[0];
-      fileInput.files = files;
       renderPreview(selectedFile);
     }
-  });
+  }
+
+  uploadBox.addEventListener("dragenter", preventDefault);
+  uploadBox.addEventListener("dragover", preventDefault);
+  uploadBox.addEventListener("dragleave", preventDefault);
+  uploadBox.addEventListener("drop", handleDrop);
 
   // Keyboard navigation for upload box
   uploadBox.addEventListener("keydown", (e) => {

@@ -6,102 +6,6 @@
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <style>
-  /* LIGHT MODE (default) */
-  .resource-card {
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .resource-card h3 {
-    margin: 0 0 10px;
-    font-size: 18px;
-    color: #222;
-  }
-
-  .resource-card p {
-    flex: 1;
-    font-size: 14px;
-    color: #555;
-    margin-bottom: 12px;
-  }
-
-  .actions a {
-    flex: 1;
-    text-align: center;
-    padding: 8px;
-    border-radius: 4px;
-    text-decoration: none;
-    font-size: 14px;
-    color: white;
-    transition: opacity 0.2s;
-  }
-
-  .actions a:first-child { background: #0077cc; } /* Preview */
-  .actions a:last-child { background: #2a7b3f; }   /* Download */
-  .actions a:hover { opacity: 0.9; }
-
-  /* DARK MODE */
-  body.dark .resource-card {
-    background: #2b2b2b;         /* Dark card background */
-    box-shadow: 0 2px 6px rgba(0,0,0,0.6);
-  }
-
-  body.dark .resource-card h3 {
-    color: #eee;                  /* Light text */
-  }
-
-  body.dark .resource-card p {
-    color: #ccc;                  /* Slightly lighter text */
-  }
-
-  body.dark .actions a:first-child {
-    background: #3399ff;          /* Brighter blue for dark */
-  }
-
-  body.dark .actions a:last-child {
-    background: #3aa14a;          /* Brighter green for dark */
-  }
-
-  body.dark .actions a {
-    color: #fff;
-  }
-
-  /* Body text and breadcrumbs */
-  body.dark .container, body.dark p, body.dark .breadcrumbs a, body.dark .breadcrumbs span {
-    color: #ddd;
-  }
-
-  body.dark .search-bar input, 
-  body.dark .search-bar select, 
-  body.dark .search-bar button {
-    background: #444;
-    color: #eee;
-    border: 1px solid #666;
-  }
-
-  body.dark .search-bar button {
-    background: #3399ff;
-    color: #fff;
-  }
-
-    .resource-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 20px;
-  }
-
-  body.dark .resource-grid {
-    display: grid; /* Ensure grid layout stays */
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 20px;
-  }
-</style>
 
 </head>
 <script>
@@ -118,143 +22,149 @@
     })();
   </script>
 
-    <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-   <header>
+  
+ <header>
+    
     <div class="logo">🌿 CropIQ</div>
     <div class="hamburger" onclick="toggleSidebar()">☰</div>
-
     <nav class="desktop-nav">
-    <a href="/index">{{ _('Home') }}</a>
-    <a href="/training">{{ _('Training') }}</a>
-    <a href="/dashboard">{{ _('Dashboard') }}</a>
-    <a href="/account">{{ _('Account') }}</a>
-    <a href="/logout">{{ _('Sign Out') }}</a>
-
+      <a href="/index">{{ _('Home') }}</a>
+      <a href="/training">{{ _('Training') }}</a>
+      <a href="/dashboard">{{ _('Dashboard') }}</a>
+      <a href="/account">{{ _('Account') }}</a>
+      <a href="/logout">{{ _('Sign Out') }}</a>
 
     <div class="dark-toggle-container">
       <input type="checkbox" id="darkmode-toggle" />
       <label for="darkmode-toggle" class="dark-toggle-label">
-        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
-          <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)" width="40.001" height="16" />
-          <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001" height="16" />
-          <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)" width="40.001" height="16" />
-          <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)" width="16" height="39.999" />
-          <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)" width="40.001" height="16" />
-          <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)" width="40.001" height="16" />
-          <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)" width="40.001" height="16" />
-          <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16" height="39.999" />
-          <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
-              c-79.4,0-144-64.6-144-144s64.6-144,144-144s144,64.6,144,144S327.4,392,248,392z" />
-          <rect x="240" width="16" height="72" />
-          <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999" height="16" />
-          <rect y="240" width="72" height="16" />
-          <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16" height="71.999" />
-          <rect x="240" y="424" width="16" height="72" />
-          <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)" width="71.999" height="16" />
-          <rect x="424" y="240" width="72" height="16" />
-          <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16" height="71.999" />
-        </svg>
-        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;" xml:space="preserve">
-          <path d="M25.068,48.889c-9.173,0-18.017-5.06-22.396-13.804C-3.373,23.008,1.164,8.467,13.003,1.979l2.061-1.129l-0.615,2.268
-            c-1.479,5.459-0.899,11.25,1.633,16.306c2.75,5.493,7.476,9.587,13.305,11.526c5.831,1.939,12.065,1.492,17.559-1.258v0
-            c0.25-0.125,0.492-0.258,0.734-0.391l2.061-1.13l-0.585,2.252c-1.863,6.873-6.577,12.639-12.933,15.822
-            C32.639,48.039,28.825,48.888,25.068,48.889z M12.002,4.936c-9.413,6.428-12.756,18.837-7.54,29.253
-            c5.678,11.34,19.522,15.945,30.864,10.268c5.154-2.582,9.136-7.012,11.181-12.357c-5.632,2.427-11.882,2.702-17.752,0.748
-            c-6.337-2.108-11.473-6.557-14.463-12.528C11.899,15.541,11.11,10.16,12.002,4.936z" />
-        </svg>
+        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 496 496"></svg>
+        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 49.739 49.739"></svg>
       </label>
     </div>
     </nav>
   </header>
 
   <div id="sidebar" class="sidebar">
-    <a href="/index">{{ _('Home') }}</a>
-    <a href="/training">{{ _('Training') }}</a>
-    <a href="/dashboard">{{ _('Dashboard') }}</a>
-    <a href="/account">{{ _('Account') }}</a>
-    <a href="/logout">{{ _('Sign Out') }}</a>
+      <a href="/index">{{ _('Home') }}</a>
+      <a href="/training">{{ _('Training') }}</a>
+      <a href="/dashboard">{{ _('Dashboard') }}</a>
+      <a href="/account">{{ _('Account') }}</a>
+      <a href="/logout">{{ _('Sign Out') }}</a>
     <div class="dark-toggle-container" style="margin-top: 8px;">
       <input type="checkbox" id="darkmode-toggle-sidebar" />
       <label for="darkmode-toggle-sidebar" class="dark-toggle-label">
-        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
-          <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)" width="40.001" height="16" />
-          <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001" height="16" />
-          <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)" width="40.001" height="16" />
-          <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)" width="16" height="39.999" />
-          <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)" width="40.001" height="16" />
-          <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)" width="40.001" height="16" />
-          <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)" width="40.001" height="16" />
-          <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16" height="39.999" />
-          <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
-              c-79.4,0-144-64.6-144-144s64.6-144,144-144s144,64.6,144,144S327.4,392,248,392z" />
-          <rect x="240" width="16" height="72" />
-          <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999" height="16" />
-          <rect y="240" width="72" height="16" />
-          <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16" height="71.999" />
-          <rect x="240" y="424" width="16" height="72" />
-          <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)" width="71.999" height="16" />
-          <rect x="424" y="240" width="72" height="16" />
-          <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16" height="71.999" />
-        </svg>
-        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;" xml:space="preserve">
-          <path d="M25.068,48.889c-9.173,0-18.017-5.06-22.396-13.804C-3.373,23.008,1.164,8.467,13.003,1.979l2.061-1.129l-0.615,2.268
-            c-1.479,5.459-0.899,11.25,1.633,16.306c2.75,5.493,7.476,9.587,13.305,11.526c5.831,1.939,12.065,1.492,17.559-1.258v0
-            c0.25-0.125,0.492-0.258,0.734-0.391l2.061-1.13l-0.585,2.252c-1.863,6.873-6.577,12.639-12.933,15.822
-            C32.639,48.039,28.825,48.888,25.068,48.889z M12.002,4.936c-9.413,6.428-12.756,18.837-7.54,29.253
-            c5.678,11.34,19.522,15.945,30.864,10.268c5.154-2.582,9.136-7.012,11.181-12.357c-5.632,2.427-11.882,2.702-17.752,0.748
-            c-6.337-2.108-11.473-6.557-14.463-12.528C11.899,15.541,11.11,10.16,12.002,4.936z" />
-        </svg>
+        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg"></svg>
       </label>
     </div>
   </div>
 
   <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
-
 <body>
+  
 
-  <div class="container">
-    <!-- Breadcrumbs -->
-    <nav class="breadcrumbs">
-      <a href="/index">{{ _('Home') }}</a> › 
-      <a href="/training">{{ _('Training') }}</a> › 
-      <span>{{ _('Resource Center') }}</span>
+  <div class="video-library">
+    <!-- Breadcrumb Navigation -->
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+      <a href="/index">{{ _('Home') }}</a>
+      <span class="separator">›</span>
+      <a href="/training">{{ _('Training') }}</a>
+      <span class="separator">›</span>
+      <span class="current">{{ _('Resource Center') }}</span>
     </nav>
 
-    <h2>📘 {{ _('Resource Center') }}</h2>
-    <p>{{ _('Browse manuals, research papers, and charts to expand your knowledge. You can') }} 
-       <strong>{{ _('preview') }}</strong> 
-       {{ _('them online or') }} <strong>{{ _('download') }}</strong> {{ _('to your device.') }}</p>
+    <!-- Hero Section -->
+    <div class="video-hero">
+      <h2>📘 {{ _('Resource Center') }}</h2>
+      <p>{{ _('Browse manuals, research papers, and charts to expand your knowledge. Preview or download resources to keep them on your device.') }}</p>
+    </div>
 
-    <!-- Search + Filter -->
-    <form method="GET" action="/training/resources" class="search-bar">
-      <input type="text" name="q" placeholder="{{ _('Search resources...') }}" value="{{ request.args.get('q', '') }}">
-      <select name="category">
-        <option value="">{{ _('All Categories') }}</option>
-        <option value="manual" {% if request.args.get('category') == 'manual' %}selected{% endif %}>{{ _('Manuals') }}</option>
-        <option value="chart" {% if request.args.get('category') == 'chart' %}selected{% endif %}>{{ _('Charts') }}</option>
-        <option value="guide" {% if request.args.get('category') == 'guide' %}selected{% endif %}>{{ _('Farming Guides') }}</option>
-      </select>
-      <button type="submit">{{ _('Search') }}</button>
-    </form>
+    <!-- Sticky Search Bar -->
+    <div class="video-search-container">
+      <form method="GET" action="/training/resources" class="search-bar">
+        <input 
+          type="text" 
+          name="q" 
+          placeholder="{{ _('Search for resources by title, topic, or keywords...') }}" 
+          value="{{ request.args.get('q', '') }}"
+          aria-label="{{ _('Search resources') }}"
+        >
+        <select name="category" aria-label="{{ _('Filter by category') }}">
+          <option value="">{{ _('All Categories') }}</option>
+          <option value="manual" {% if request.args.get('category') == 'manual' %}selected{% endif %}>{{ _('Manuals') }}</option>
+          <option value="chart" {% if request.args.get('category') == 'chart' %}selected{% endif %}>{{ _('Charts') }}</option>
+          <option value="guide" {% if request.args.get('category') == 'guide' %}selected{% endif %}>{{ _('Farming Guides') }}</option>
+        </select>
+        <button type="submit">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          {{ _('Search') }}
+        </button>
+      </form>
+    </div>
 
-    <!-- Resource Grid -->
-    <div class="resource-grid">
+<style>
+/* 🔄 Loading Spinner Styles */
+.video-placeholder { text-align:center; padding:2rem; color:var(--text-secondary); font-style:italic }
+.spinner { width:40px; height:40px; border:3px solid rgba(0,0,0,0.12); border-top:3px solid var(--accent-color,#4CAF50); border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 1rem }
+@keyframes spin { 100% { transform:rotate(360deg) } }
+
+/* Reuse video styles for unified look */
+.video-grid, .resource-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:18px; margin-top:1rem }
+.video-card, .resource-card { background: linear-gradient(180deg,#fff 0%, #fbfcfd 100%); border-radius:10px; padding:12px; box-shadow:0 8px 24px rgba(15,23,42,0.06); border:1px solid rgba(15,23,42,0.03); display:flex }
+.video-thumbnail, .resource-thumb { width:36%; margin-right:12px; display:flex; align-items:center; justify-content:center }
+.video-content, .resource-content { width:64% }
+.video-content h3, .resource-content h3 { margin:0 0 8px 0 }
+.video-content p, .resource-content p { margin:0 0 12px 0; color:var(--muted) }
+.video-link, .resource-btn{ display:inline-flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:none; cursor:pointer; background:var(--accent-color,#2b7a3b); color:#fff }
+.video-card img, .resource-thumb img { width:100%; border-radius:6px }
+
+/* dark mode parity */
+body.dark .video-card, body.dark .resource-card { background:linear-gradient(180deg,#1f1f1f,#252525); border:1px solid rgba(255,255,255,0.04); box-shadow:0 8px 24px rgba(0,0,0,0.6) }
+body.dark .video-content p, body.dark .resource-content p { color:#cbd5e1 }
+
+/* small screen tweaks */
+@media (max-width:720px){ .video-thumbnail, .resource-thumb{ display:none } .video-content, .resource-content{ width:100% } }
+</style>
+
+    <div class="video-grid">
       {% for r in resources %}
-        <div class="resource-card">
-          <h3>{{ _(r.name) }}</h3>
-          <p>{{ _(r.description) }}</p>
-          <div class="actions">
-            <a href="{{ url_for('static', filename='resources/' ~ r.filename) }}" target="_blank">👀 {{ _('Preview') }}</a>
-            <a href="{{ url_for('static', filename='resources/' ~ r.filename) }}" download>⬇️ {{ _('Download') }}</a>
+        <div class="resource-card video-card fade-in">
+          <div class="resource-content video-content">
+            <span class="video-category">{{ r.category }}</span>
+            <h3>{{ r.name }}</h3>
+            <p>{{ r.description[:160] }}{% if r.description|length > 160 %}...{% endif %}</p>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <a class="resource-btn" href="{{ url_for('static', filename='resources/' ~ r.filename) }}" target="_blank">👀 {{ _('Preview') }}</a>
+              <a class="resource-btn" href="{{ url_for('static', filename='resources/' ~ r.filename) }}" download>⬇️ {{ _('Download') }}</a>
+            </div>
           </div>
         </div>
       {% else %}
-        <p>{{ _('No resources available right now. Check back soon!') }}</p>
+        <div class="text-center py-8">
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 1.5rem;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M16 16s-1.5-2-4-2-4 2-4 2"></path>
+            <line x1="9" y1="9" x2="9.01" y2="9"></line>
+            <line x1="15" y1="9" x2="15.01" y2="9"></line>
+          </svg>
+          {% if not request.args.get('category') %}
+            <p class="text-lg">{{ _('Please select a resource category above') }}</p>
+            <p class="text-sm text-gray-500 mt-2">{{ _('Choose from Manuals, Charts, or Farming Guides to filter resources') }}</p>
+          {% else %}
+            <p class="text-lg">{{ _('No resources found matching your criteria') }}</p>
+            <p class="text-sm text-gray-500 mt-2">{{ _('Try adjusting your search terms or remove filters to browse all resources') }}</p>
+          {% endif %}
+        </div>
       {% endfor %}
     </div>
   </div>
-   <script>
+
+  <script>
     function toggleSidebar() {
       document.getElementById("sidebar").classList.toggle("open");
       document.getElementById("overlay").classList.toggle("show");
@@ -264,6 +174,209 @@
       document.getElementById("sidebar").classList.remove("open");
       document.getElementById("overlay").classList.remove("show");
     }
+  </script>
+  
+  <script>
+    // Make the .video-nav slidable only on small screens when it actually overflows.
+    (function() {
+      let cleanup = null;
+
+      function addSwipe(nav) {
+        if (!nav || nav._swipeEnabled) return;
+        nav._swipeEnabled = true;
+
+  let isDown = false;
+  let startX = 0;
+  let scrollLeft = 0;
+  let moved = false;
+  let lastWalk = 0;
+        let activePointerId = null;
+
+        const onPointerDown = (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          activePointerId = e.pointerId;
+          nav.setPointerCapture(activePointerId);
+          isDown = true;
+          moved = false;
+          nav.classList.add('dragging');
+          startX = e.clientX - nav.getBoundingClientRect().left;
+          scrollLeft = nav.scrollLeft;
+          e.preventDefault();
+        };
+
+        const onPointerMove = (e) => {
+          if (!isDown || e.pointerId !== activePointerId) return;
+          const x = e.clientX - nav.getBoundingClientRect().left;
+          const walk = (x - startX) * 1;
+          if (Math.abs(walk) > 2) moved = true;
+          nav.scrollLeft = scrollLeft - walk;
+          lastWalk = walk;
+        };
+
+        const onPointerUp = (e) => {
+          if (activePointerId !== null) {
+            try { nav.releasePointerCapture(activePointerId); } catch(_) {}
+          }
+          activePointerId = null;
+          isDown = false;
+          nav.classList.remove('dragging');
+          setTimeout(() => { 
+            if (moved) snapToTwo(nav, lastWalk);
+            moved = false; 
+            lastWalk = 0;
+          }, 50);
+        };
+
+        const onClick = (evt) => {
+          if (moved) {
+            evt.preventDefault();
+            evt.stopImmediatePropagation();
+          }
+        };
+
+        nav._handlers = { onPointerDown, onPointerMove, onPointerUp, onClick };
+
+        nav.addEventListener('pointerdown', onPointerDown, { passive: false });
+        nav.addEventListener('pointermove', onPointerMove, { passive: true });
+        nav.addEventListener('pointerup', onPointerUp);
+        nav.addEventListener('pointercancel', onPointerUp);
+        nav.addEventListener('click', onClick, true);
+      }
+
+      function snapToTwo(nav, lastWalk) {
+        try {
+          const items = Array.from(nav.querySelectorAll('.video-nav-item'));
+          if (items.length < 2) return;
+          const containerWidth = nav.clientWidth;
+
+          if (!nav._pairOffsets || nav._pairOffsets.length === 0) computePairOffsets(nav);
+
+          const maxIndex = Math.max(0, (items.length - 2));
+
+          const curScroll = nav.scrollLeft;
+          let firstVisible = 0;
+          for (let i = 0; i <= maxIndex; i++) {
+            if (nav._pairOffsets[i] >= curScroll - 1) { firstVisible = i; break; }
+          }
+
+          let targetIndex = firstVisible;
+          if (lastWalk < 0) targetIndex = Math.min(firstVisible + 1, maxIndex);
+          else if (lastWalk > 0) targetIndex = Math.max(firstVisible - 1, 0);
+
+          const targetScroll = nav._pairOffsets[targetIndex] || 0;
+
+          const prevSnap = nav.style.scrollSnapType;
+          nav.style.scrollSnapType = 'none';
+          nav.scrollTo({ left: targetScroll, behavior: 'smooth' });
+          setTimeout(() => { nav.style.scrollSnapType = prevSnap || 'x mandatory'; }, 350);
+        } catch (err) {
+          console.error('snapToTwo error', err);
+        }
+      }
+
+      function computePairOffsets(nav) {
+        try {
+          const items = Array.from(nav.querySelectorAll('.video-nav-item'));
+          const containerWidth = nav.clientWidth;
+          const offsets = [];
+          for (let i = 0; i < Math.max(0, items.length - 1); i++) {
+            const left = Math.floor(items[i].offsetLeft);
+            const w1 = items[i].offsetWidth;
+            const w2 = (items[i+1] && items[i+1].offsetWidth) || 0;
+            const pairWidth = w1 + w2;
+            let scroll = left;
+            if (pairWidth < containerWidth) {
+              const centered = Math.floor(left - Math.max(0, (containerWidth - pairWidth) / 2));
+              scroll = Math.max(0, Math.min(centered, nav.scrollWidth - containerWidth));
+            } else {
+              scroll = Math.max(0, Math.min(left, nav.scrollWidth - containerWidth));
+            }
+            offsets.push(scroll);
+          }
+          nav._pairOffsets = offsets;
+        } catch (err) { console.error('computePairOffsets', err); }
+      }
+
+      function showPairAtIndex(nav, index) {
+        try {
+          const items = Array.from(nav.querySelectorAll('.video-nav-item'));
+          if (items.length < 2) return;
+          const containerWidth = nav.clientWidth;
+          const maxIndex = Math.max(0, items.length - 2);
+          const idx = Math.min(Math.max(0, index), maxIndex);
+          nav.classList.remove('compact');
+          computePairOffsets(nav);
+          const offsets = nav._pairOffsets || [];
+          const target = offsets[idx] || 0;
+          const w1 = items[idx].offsetWidth;
+          const w2 = (items[idx+1] && items[idx+1].offsetWidth) || 0;
+          const pairWidth = w1 + w2;
+          if (pairWidth > containerWidth) nav.classList.add('compact');
+
+          const prevSnap = nav.style.scrollSnapType;
+          nav.style.scrollSnapType = 'none';
+          nav.scrollTo({ left: Math.round(target), behavior: 'smooth' });
+          setTimeout(() => { nav.style.scrollSnapType = prevSnap || 'x mandatory'; }, 350);
+        } catch (err) {
+          console.error('showPairAtIndex error', err);
+        }
+      }
+
+      function removeSwipe(nav) {
+        if (!nav || !nav._swipeEnabled) return;
+        nav._swipeEnabled = false;
+        const h = nav._handlers || {};
+        try { nav.removeEventListener('pointerdown', h.onPointerDown); } catch(e) {}
+        try { nav.removeEventListener('pointermove', h.onPointerMove); } catch(e) {}
+        try { nav.removeEventListener('pointerup', h.onPointerUp); } catch(e) {}
+        try { nav.removeEventListener('pointercancel', h.onPointerUp); } catch(e) {}
+        try { nav.removeEventListener('click', h.onClick, true); } catch(e) {}
+        nav.classList.remove('dragging');
+        nav._handlers = null;
+      }
+
+      function manageNav() {
+        const nav = document.querySelector('.video-nav');
+        if (!nav) return;
+
+        const smallScreen = window.innerWidth <= 420;
+        const overflows = nav.scrollWidth > nav.clientWidth + 1;
+
+        if (smallScreen) {
+          removeSwipe(nav);
+          nav.style.overflowX = 'visible';
+          nav.style.whiteSpace = 'normal';
+          nav.style.flexWrap = 'wrap';
+          nav.style.justifyContent = 'center';
+          nav.classList.remove('compact');
+          nav.classList.remove('pair-mode');
+        } else if (overflows) {
+          addSwipe(nav);
+          nav.style.overflowX = 'auto';
+          nav.style.whiteSpace = 'nowrap';
+          nav.style.flexWrap = 'nowrap';
+          nav.style.justifyContent = 'flex-start';
+          nav.classList.add('pair-mode');
+          showPairAtIndex(nav, 0);
+        } else {
+          removeSwipe(nav);
+          nav.style.overflowX = '';
+          nav.style.whiteSpace = '';
+          nav.style.flexWrap = '';
+          nav.style.justifyContent = '';
+          nav.classList.remove('compact');
+          nav.classList.remove('pair-mode');
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', manageNav);
+      } else {
+        manageNav();
+      }
+      window.addEventListener('resize', manageNav);
+      window.addEventListener('orientationchange', manageNav);
+    })();
   </script>
 </body>
 </html>

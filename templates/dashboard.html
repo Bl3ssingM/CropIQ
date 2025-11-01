@@ -1,5 +1,18 @@
 <!DOCTYPE html>
 <html lang="{{ session.get('language', 'en') }}">
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('darkmode') === 'enabled') {
+          document.write('<body class="dark">');
+        } else {
+          document.write('<body>');
+        }
+      } catch(e) {
+        document.write('<body>');
+      }
+    })();
+  </script>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

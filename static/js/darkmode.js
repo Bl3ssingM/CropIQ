@@ -1,12 +1,19 @@
 (function () {
   const userPref = localStorage.getItem('darkmode');
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
   const shouldEnableDark = userPref === 'enabled' || (!userPref && prefersDark);
-
-  if (shouldEnableDark) {
-    document.body.classList.add('dark');
-  }
+  
+  // Ensure dark mode is applied to both html and body
+  document.documentElement.classList.toggle('dark', shouldEnableDark);
+  document.body.classList.toggle('dark', shouldEnableDark);
+  
+  // Listen for system dark mode changes
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    if (localStorage.getItem('darkmode') === null) {
+      document.documentElement.classList.toggle('dark', e.matches);
+      document.body.classList.toggle('dark', e.matches);
+    }
+  });
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -19,13 +26,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (sidebarToggle) sidebarToggle.checked = isDark;
 
   function setDarkMode(enabled) {
-    if (enabled) {
-      body.classList.add('dark');
-      localStorage.setItem('darkmode', 'enabled');
-    } else {
-      body.classList.remove('dark');
-      localStorage.setItem('darkmode', 'disabled');
-    }
+    document.documentElement.classList.toggle('dark', enabled);
+    body.classList.toggle('dark', enabled);
+    localStorage.setItem('darkmode', enabled ? 'enabled' : 'disabled');
     if (mainToggle) mainToggle.checked = enabled;
     if (sidebarToggle) sidebarToggle.checked = enabled;
   }

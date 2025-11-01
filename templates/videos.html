@@ -6,61 +6,7 @@
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <style>
-    .search-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .search-bar input, .search-bar select, .search-bar button {
-      padding: 8px;
-      font-size: 14px;
-    }
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 20px;
-    }
-    .video-card {
-      background: white;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-      transition: transform 0.2s ease;
-    }
-    .video-card:hover {
-      transform: translateY(-5px);
-    }
-    .video-card img {
-      width: 100%;
-      height: 160px;
-      object-fit: cover;
-    }
-    .video-card .content {
-      padding: 12px;
-    }
-    .video-card h3 {
-      font-size: 16px;
-      margin: 0 0 8px;
-    }
-    .video-card p {
-      font-size: 14px;
-      color: #555;
-      margin: 0 0 10px;
-    }
-    .video-card a {
-      display: inline-block;
-      padding: 8px 12px;
-      background: #2a7b3f;
-      color: white;
-      border-radius: 4px;
-      text-decoration: none;
-      font-size: 14px;
-    }
-    .video-card a:hover {
-      background: #256c36;
-    }
-  </style>
+
 </head>
 <script>
     (function() {
@@ -171,46 +117,258 @@
 <body>
   
 
-  <div class="container">
-    <!-- Breadcrumbs -->
-    <nav class="breadcrumbs">
-      <a href="/index">{{ _('Home') }}</a> › 
-      <a href="/training">{{ _('Training') }}</a> › 
-      <span>{{ _('Video Library') }}</span>
+  <div class="video-library">
+    <!-- Breadcrumb Navigation -->
+    <nav class="breadcrumbs" aria-label="breadcrumb">
+      <a href="/index">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        {{ _('Home') }}
+      </a>
+      <span class="separator">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </span>
+      <a href="/training">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        {{ _('Training') }}
+      </a>
+      <span class="separator">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </span>
+      <span class="current">{{ _('Video Library') }}</span>
     </nav>
 
-    <h2>🎥 {{ _('Video Library') }}</h2>
-    <p>{{ _('Watch recommended videos on crop diseases, weed management, soil monitoring, and sustainable farming.') }}</p>
+    <!-- Hero Section -->
+    <div class="video-hero">
+      <h2>🎥 {{ _('Video Library') }}</h2>
+      <p>{{ _('Enhance your farming knowledge with our curated collection of educational videos on crop diseases, weed management, soil monitoring, and sustainable farming practices.') }}</p>
+    </div>
 
-    <!-- Search + Filter -->
-    <form method="GET" action="/training/videos" class="search-bar">
-      <input type="text" name="q" placeholder="{{ _('Search videos...') }}" value="{{ request.args.get('q', '') }}">
-      <select name="category">
-        <option value="">{{ _('All Categories') }}</option>
-        <option value="pest" {% if request.args.get('category') == 'pest' %}selected{% endif %}>{{ _('Pest & Disease') }}</option>
-        <option value="weed" {% if request.args.get('category') == 'weed' %}selected{% endif %}>{{ _('Weed Management') }}</option>
-        <option value="soil" {% if request.args.get('category') == 'soil' %}selected{% endif %}>{{ _('Soil Monitoring') }}</option>
-        <option value="sustainable" {% if request.args.get('category') == 'sustainable' %}selected{% endif %}>{{ _('Sustainable Practices') }}</option>
-      </select>
-      <button type="submit">{{ _('Search') }}</button>
-    </form>
+    <!-- Category Navigation -->
+    <div class="video-nav-viewport">
+      <nav class="video-nav">
+        <a href="/training/videos?category=pest" class="video-nav-item {% if request.args.get('category') == 'pest' %}active{% endif %}">
+          {{ _('Pest & Disease') }}
+        </a>
+        <a href="/training/videos?category=weed" class="video-nav-item {% if request.args.get('category') == 'weed' %}active{% endif %}">
 
-    <!-- Video Grid -->
+          {{ _('Weed Management') }}
+        </a>
+        <a href="/training/videos?category=soil" class="video-nav-item {% if request.args.get('category') == 'soil' %}active{% endif %}">
+
+          {{ _('Soil Monitoring') }}
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sticky Search Bar -->
+    <div class="video-search-container">
+      <form method="GET" action="/training/videos" class="search-bar">
+        <input 
+          type="text" 
+          name="q" 
+          placeholder="{{ _('Search for videos by title, topic, or keywords...') }}" 
+          value="{{ request.args.get('q', '') }}"
+          aria-label="{{ _('Search videos') }}"
+        >
+        <select name="category" aria-label="{{ _('Filter by category') }}">
+          <option value="">{{ _('All Categories') }}</option>
+          <option value="pest" {% if request.args.get('category') == 'pest' %}selected{% endif %}>{{ _('Pest & Disease') }}</option>
+          <option value="weed" {% if request.args.get('category') == 'weed' %}selected{% endif %}>{{ _('Weed Management') }}</option>
+          <option value="soil" {% if request.args.get('category') == 'soil' %}selected{% endif %}>{{ _('Soil Monitoring') }}</option>
+          <option value="sustainable" {% if request.args.get('category') == 'sustainable' %}selected{% endif %}>{{ _('Sustainable Practices') }}</option>
+        </select>
+        <button type="submit">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          {{ _('Search') }}
+        </button>
+      </form>
+    </div>
+
+
+<style>
+/* 🔄 Loading Spinner Styles */
+.video-placeholder {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(0,0,0,0.2);
+  border-top: 3px solid var(--accent-color, #4CAF50);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const section = document.getElementById("recommended-videos");
+  const grid = document.getElementById("recommended-grid");
+  const topicEl = document.getElementById("recommendation-topic");
+  const loader = document.getElementById("recommended-loading");
+
+  // Only for dynamic recommendations
+  const hasDynamicVideos = grid.querySelectorAll(".video-card").length > 0;
+
+  if (hasDynamicVideos) {
+    loader.style.display = "none";
+    grid.style.display = "grid";
+  } else {
+    loader.style.display = "block";
+    grid.style.display = "none";
+
+    const params = new URLSearchParams(window.location.search);
+    const category = params.get("category") || "";
+
+    fetch(`/api/suggest-videos?category=${encodeURIComponent(category)}`)
+      .then(res => res.json())
+      .then(data => {
+        loader.style.display = "none";
+
+        if (Array.isArray(data.videos) && data.videos.length > 0) {
+          topicEl.textContent = `Topic: ${data.query || 'Recommended'}`;
+          grid.style.display = "grid";
+          grid.innerHTML = "";
+
+          data.videos.forEach(v => {
+            const thumbnailUrl = v.thumbnail?.url || v.thumbnails?.medium?.url || "";
+            grid.innerHTML += `
+              <div class="video-card fade-in">
+                <img src="${thumbnailUrl}" alt="Video thumbnail" class="video-thumb" style="width:100%;border-radius:8px;">
+                <div class="video-content">
+                  <h3>${v.title}</h3>
+                  <p>${(v.description || "").slice(0, 120)}...</p>
+                  <button onclick="openVideoModal('${v.videoId}', '${v.title.replace(/'/g,"\\'")}', '${v.description.replace(/'/g,"\\'")}')" class="video-link">▶ Watch Now</button>
+                </div>
+              </div>
+            `;
+          });
+        } else if (data.notice) {
+          section.innerHTML = `
+            <div class="no-analysis fade-in">
+              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12" y2="16"></line>
+              </svg>
+              <p>${data.notice}</p>
+              <a href="/diagnostics" class="video-link" style="margin-top: 1rem;">🔍 Upload Analysis</a>
+            </div>
+          `;
+        }
+      })
+      .catch(err => {
+        console.error("Recommendation error:", err);
+        loader.style.display = "none";
+      });
+  }
+});
+
+</script>
     <div class="video-grid">
       {% for v in videos %}
         <div class="video-card">
-          <img src="{{ v.thumbnail.url }}" alt="{{ v.title }}">
-          <div class="content">
+          <div class="video-thumbnail">
+            <img src="{{ v.thumbnail.url }}" alt="{{ v.title }}" loading="lazy">
+          </div>
+          <div class="video-content">
+            <span class="video-category">{{ v.category }}</span>
             <h3>{{ v.title }}</h3>
-            <p>{{ v.description[:100] }}...</p>
-            <a href="https://www.youtube.com/watch?v={{ v.videoId }}" target="_blank">▶ {{ _('Watch') }}</a>
+            <div class="video-meta">
+              <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
+                  <polyline points="17 2 12 7 7 2"></polyline>
+                </svg>
+                {{ v.duration }}
+              </span>
+              <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                {{ v.views }}
+              </span>
+            </div>
+            <p>{{ v.description[:150] }}{% if v.description|length > 150 %}...{% endif %}</p>
+            <button onclick="openVideoModal('{{ v.videoId }}', '{{ v.title|e }}', '{{ v.description|e }}')" class="video-link">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              {{ _('Watch Now') }}
+            </button>
           </div>
         </div>
       {% else %}
-        <p>{{ _('No videos found. Try searching with different keywords.') }}</p>
+        <div class="text-center py-8">
+          {% if notice %}
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 1.5rem;">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M16 16s-1.5-2-4-2-4 2-4 2"></path>
+              <line x1="9" y1="9" x2="9.01" y2="9"></line>
+              <line x1="15" y1="9" x2="15.01" y2="9"></line>
+            </svg>
+            <p class="text-lg">{{ notice }}</p>
+          {% else %}
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 1.5rem;">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M16 16s-1.5-2-4-2-4 2-4 2"></path>
+              <line x1="9" y1="9" x2="9.01" y2="9"></line>
+              <line x1="15" y1="9" x2="15.01" y2="9"></line>
+            </svg>
+            {% if not request.args.get('category') %}
+            <p class="text-lg">{{ _('Please select a video category above') }}</p>
+            <p class="text-sm text-gray-500 mt-2">{{ _('Choose from Pest & Disease, Weed Management, or Soil Monitoring to start watching related videos') }}</p>
+            {% else %}
+            <p class="text-lg">{{ _('No videos found matching your criteria') }}</p>
+            <p class="text-sm text-gray-500 mt-2">{{ _('Try adjusting your search terms or browse all categories') }}</p>
+            {% endif %}
+          {% endif %}
+        </div>
       {% endfor %}
     </div>
   </div>
+
+  <div id="videoModal" class="video-modal">
+    <div class="video-modal-content">
+      <div class="video-modal-header">
+        <h3 class="video-modal-title" id="videoTitle"></h3>
+        <button class="video-modal-close" onclick="closeVideoModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="video-modal-player" id="videoPlayer"></div>
+      <div class="video-modal-info">
+        <p class="video-modal-description" id="videoDescription"></p>
+      </div>
+    </div>
+  </div>
+
   <script>
     function toggleSidebar() {
       document.getElementById("sidebar").classList.toggle("open");
@@ -221,6 +379,279 @@
       document.getElementById("sidebar").classList.remove("open");
       document.getElementById("overlay").classList.remove("show");
     }
+
+    function openVideoModal(videoId, title, description) {
+      const modal = document.getElementById('videoModal');
+      const player = document.getElementById('videoPlayer');
+      const videoTitle = document.getElementById('videoTitle');
+      const videoDesc = document.getElementById('videoDescription');
+
+      videoTitle.textContent = title;
+      videoDesc.textContent = description;
+
+      player.innerHTML = `
+        <iframe
+          src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      `;
+
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+
+      document.addEventListener('keydown', handleEscKey);
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('videoModal');
+      const player = document.getElementById('videoPlayer');
+
+      player.innerHTML = '';
+
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+
+      document.removeEventListener('keydown', handleEscKey);
+    }
+
+    function handleEscKey(event) {
+      if (event.key === 'Escape') {
+        closeVideoModal();
+      }
+    }
+    document.getElementById('videoModal').addEventListener('click', function(event) {
+      if (event.target === this) {
+        closeVideoModal();
+      }
+    });
+  </script>
+  
+  <script>
+    // Make the .video-nav slidable only on small screens when it actually overflows.
+    (function() {
+      let cleanup = null;
+
+      function addSwipe(nav) {
+        if (!nav || nav._swipeEnabled) return;
+        nav._swipeEnabled = true;
+
+        // Use pointer events for better cross-device support
+  let isDown = false;
+  let startX = 0;
+  let scrollLeft = 0;
+  let moved = false;
+  let lastWalk = 0; // track last move delta to determine direction
+        let activePointerId = null;
+
+        const onPointerDown = (e) => {
+          // only left-button or touch
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          activePointerId = e.pointerId;
+          nav.setPointerCapture(activePointerId);
+          isDown = true;
+          moved = false;
+          nav.classList.add('dragging');
+          startX = e.clientX - nav.getBoundingClientRect().left;
+          scrollLeft = nav.scrollLeft;
+          e.preventDefault();
+        };
+
+        const onPointerMove = (e) => {
+          if (!isDown || e.pointerId !== activePointerId) return;
+          const x = e.clientX - nav.getBoundingClientRect().left;
+          const walk = (x - startX) * 1;
+          if (Math.abs(walk) > 2) moved = true;
+          nav.scrollLeft = scrollLeft - walk;
+          lastWalk = walk;
+        };
+
+        const onPointerUp = (e) => {
+          if (activePointerId !== null) {
+            try { nav.releasePointerCapture(activePointerId); } catch(_) {}
+          }
+          activePointerId = null;
+          isDown = false;
+          nav.classList.remove('dragging');
+          // Snap to show two items after the swipe completes (small screens / overflow)
+          setTimeout(() => { 
+            if (moved) snapToTwo(nav, lastWalk);
+            moved = false; 
+            lastWalk = 0;
+          }, 50);
+        };
+
+        const onClick = (evt) => {
+          if (moved) {
+            evt.preventDefault();
+            evt.stopImmediatePropagation();
+          }
+        };
+
+        // store handlers for cleanup
+        nav._handlers = { onPointerDown, onPointerMove, onPointerUp, onClick };
+
+        nav.addEventListener('pointerdown', onPointerDown, { passive: false });
+        nav.addEventListener('pointermove', onPointerMove, { passive: true });
+        nav.addEventListener('pointerup', onPointerUp);
+        nav.addEventListener('pointercancel', onPointerUp);
+        nav.addEventListener('click', onClick, true);
+      }
+
+      // Snap helper: after a swipe, scroll so that exactly two adjacent nav items are visible.
+      // Direction is taken from lastWalk (positive = moved rightwards relative to start)
+      function snapToTwo(nav, lastWalk) {
+        try {
+          const items = Array.from(nav.querySelectorAll('.video-nav-item'));
+          if (items.length < 2) return;
+          const containerWidth = nav.clientWidth;
+
+          // Ensure deterministic offsets are precomputed
+          if (!nav._pairOffsets || nav._pairOffsets.length === 0) computePairOffsets(nav);
+
+          const maxIndex = Math.max(0, (items.length - 2));
+
+          // Determine currently first mostly-visible item by nearest offset
+          const curScroll = nav.scrollLeft;
+          let firstVisible = 0;
+          for (let i = 0; i <= maxIndex; i++) {
+            if (nav._pairOffsets[i] >= curScroll - 1) { firstVisible = i; break; }
+          }
+
+          let targetIndex = firstVisible;
+          if (lastWalk < 0) targetIndex = Math.min(firstVisible + 1, maxIndex);
+          else if (lastWalk > 0) targetIndex = Math.max(firstVisible - 1, 0);
+
+          const targetScroll = nav._pairOffsets[targetIndex] || 0;
+
+          // Temporarily disable CSS scroll-snap to avoid browser interfering with programmatic scroll
+          const prevSnap = nav.style.scrollSnapType;
+          nav.style.scrollSnapType = 'none';
+          nav.scrollTo({ left: targetScroll, behavior: 'smooth' });
+          // restore scroll-snap after animation finishes
+          setTimeout(() => { nav.style.scrollSnapType = prevSnap || 'x mandatory'; }, 350);
+        } catch (err) {
+          console.error('snapToTwo error', err);
+        }
+      }
+
+      // Precompute exact scroll offsets for each pair (index => scrollLeft)
+      function computePairOffsets(nav) {
+        try {
+          const items = Array.from(nav.querySelectorAll('.video-nav-item'));
+          const containerWidth = nav.clientWidth;
+          const offsets = [];
+          for (let i = 0; i < Math.max(0, items.length - 1); i++) {
+            const left = Math.floor(items[i].offsetLeft);
+            const w1 = items[i].offsetWidth;
+            const w2 = (items[i+1] && items[i+1].offsetWidth) || 0;
+            const pairWidth = w1 + w2;
+            let scroll = left;
+            if (pairWidth < containerWidth) {
+              const centered = Math.floor(left - Math.max(0, (containerWidth - pairWidth) / 2));
+              scroll = Math.max(0, Math.min(centered, nav.scrollWidth - containerWidth));
+            } else {
+              scroll = Math.max(0, Math.min(left, nav.scrollWidth - containerWidth));
+            }
+            offsets.push(scroll);
+          }
+          nav._pairOffsets = offsets;
+        } catch (err) { console.error('computePairOffsets', err); }
+      }
+
+      // Show pair at explicit index (0-based). Applies '.compact' class if pair doesn't fit.
+      function showPairAtIndex(nav, index) {
+        try {
+          const items = Array.from(nav.querySelectorAll('.video-nav-item'));
+          if (items.length < 2) return;
+          const containerWidth = nav.clientWidth;
+          const maxIndex = Math.max(0, items.length - 2);
+          const idx = Math.min(Math.max(0, index), maxIndex);
+          // Recompute offsets so compact mode decisions are accurate
+          nav.classList.remove('compact');
+          computePairOffsets(nav);
+          const offsets = nav._pairOffsets || [];
+          const target = offsets[idx] || 0;
+          // compute whether pair fits to decide compact
+          const w1 = items[idx].offsetWidth;
+          const w2 = (items[idx+1] && items[idx+1].offsetWidth) || 0;
+          const pairWidth = w1 + w2;
+          if (pairWidth > containerWidth) nav.classList.add('compact');
+
+          // Temporarily disable CSS snap to avoid interference
+          const prevSnap = nav.style.scrollSnapType;
+          nav.style.scrollSnapType = 'none';
+          nav.scrollTo({ left: Math.round(target), behavior: 'smooth' });
+          setTimeout(() => { nav.style.scrollSnapType = prevSnap || 'x mandatory'; }, 350);
+        } catch (err) {
+          console.error('showPairAtIndex error', err);
+        }
+      }
+
+      function removeSwipe(nav) {
+        if (!nav || !nav._swipeEnabled) return;
+        nav._swipeEnabled = false;
+        const h = nav._handlers || {};
+        // remove pointer listeners
+        try { nav.removeEventListener('pointerdown', h.onPointerDown); } catch(e) {}
+        try { nav.removeEventListener('pointermove', h.onPointerMove); } catch(e) {}
+        try { nav.removeEventListener('pointerup', h.onPointerUp); } catch(e) {}
+        try { nav.removeEventListener('pointercancel', h.onPointerUp); } catch(e) {}
+        try { nav.removeEventListener('click', h.onClick, true); } catch(e) {}
+        nav.classList.remove('dragging');
+        nav._handlers = null;
+      }
+
+      function manageNav() {
+        const nav = document.querySelector('.video-nav');
+        if (!nav) return;
+
+        // On very small screens prefer showing all navs (wrap) instead of sliding.
+        const smallScreen = window.innerWidth <= 420;
+        const overflows = nav.scrollWidth > nav.clientWidth + 1;
+
+        if (smallScreen) {
+          // Prefer a wrapping, non-sliding layout so all pills are visible on small devices.
+          removeSwipe(nav);
+          nav.style.overflowX = 'visible';
+          nav.style.whiteSpace = 'normal';
+          nav.style.flexWrap = 'wrap';
+          nav.style.justifyContent = 'center';
+          nav.classList.remove('compact');
+          nav.classList.remove('pair-mode');
+        } else if (overflows) {
+          // Only enable sliding when content actually overflows on larger screens.
+          addSwipe(nav);
+          nav.style.overflowX = 'auto';
+          nav.style.whiteSpace = 'nowrap';
+          nav.style.flexWrap = 'nowrap';
+          // align items to start so the visible pair is predictable
+          nav.style.justifyContent = 'flex-start';
+          // add pair-mode class so CSS can force two-equal widths for stable snaps
+          nav.classList.add('pair-mode');
+          // default view: show the first pair (Pest & Disease + Weed Management)
+          showPairAtIndex(nav, 0);
+        } else {
+          removeSwipe(nav);
+          nav.style.overflowX = '';
+          nav.style.whiteSpace = '';
+          nav.style.flexWrap = '';
+          nav.style.justifyContent = '';
+          // ensure compact / pair-mode classes removed when not in scroll mode
+          nav.classList.remove('compact');
+          nav.classList.remove('pair-mode');
+        }
+      }
+
+      // manage on load and resize/orientation change
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', manageNav);
+      } else {
+        manageNav();
+      }
+      window.addEventListener('resize', manageNav);
+      window.addEventListener('orientationchange', manageNav);
+    })();
   </script>
 </body>
 </html>

@@ -1,22 +1,24 @@
 <!DOCTYPE html>
 <html lang="{{ get_locale() }}">
+<script>
+  (function() {
+    try {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const userPref = localStorage.getItem('darkmode');
+      const shouldBeDark = userPref === 'enabled' || (!userPref && prefersDark);
+      document.documentElement.classList.toggle('dark', shouldBeDark);
+    } catch(e) {}
+  })();
+</script>
 <head>
   <meta charset="UTF-8">
   <title>{{ _('CropIQ - Analysis Result') }}</title>
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>
-    (function() {
-      try {
-        if (localStorage.getItem('darkmode') === 'enabled') {
-          document.write('<body class="dark">');
-        } else {
-          document.write('<body>');
-        }
-      } catch(e) {
-        document.write('<body>');
-      }
-    })();
+  <style id="dark-mode-style">
+    html.dark { background: #1a1a1a; }
+    html.dark body { background: #1a1a1a; }
+  </style>
   </script>
 
   <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
@@ -135,38 +137,38 @@
       }
     }
 
-    body.dark {
+    html.dark body {
       background-color: #1a1a1a;
       color: #f1f1f1;
     }
 
-    body.dark a {
+    html.dark a {
       color: #8fd0ff;
     }
 
-    body.dark .result-box {
+    html.dark .result-box {
       background-color: #2a2a2a;
       color: #f1f1f1;
     }
 
-    body.dark .chat-bubble.user-msg {
+    html.dark .chat-bubble.user-msg {
       background: #1e3555;
       color: #aad4ff;
     }
 
-    body.dark .chat-bubble.bot-msg {
+    html.dark .chat-bubble.bot-msg {
       background: #2f4f2f;
       color: #c8f5c8;
     }
 
-    body.dark input,
-    body.dark button {
+    html.dark input,
+    html.dark button {
       background: #333;
       color: #fff;
       border-color: #555;
     }
 
-    body.dark #chat-box {
+    html.dark #chat-box {
       background: #1e1e1e;
       border-color: #444;
     }
@@ -191,8 +193,20 @@
       </div>
     {% endif %}
 
-    <div class="result-box">
+    <div class="result-box" id="analysis-result-box">
       {{ result|safe }}
+    </div>
+
+    <!-- Related Videos Slide-in Panel -->
+    <div id="relatedVideosPanel" class="slidein-panel" style="display:none;">
+      <div class="panel-content small-panel">
+        <h3 style="margin-top:0;">🎬 {{ _('Want to watch videos related to your analysis?') }}</h3>
+        <p id="related-topic-text" style="margin-bottom:14px;font-size:0.98em;"></p>
+        <button id="watchVideosBtn" class="video-link" style="width:100%;margin-bottom:8px;justify-content:flex-start;padding-left:34px;">
+          <span style="margin-left:10px;">{{ _('Watch Videos') }}</span>
+        </button>
+        <button id="closePanelBtn" style="width:100%;background:#eee;color:#333;border:1px solid #ccc;">{{ _('No Thanks') }}</button>
+      </div>
     </div>
 
     <div class="chat-container">
@@ -208,6 +222,38 @@
   </div>
 
   <script>
+    // Related Videos Slide-in Panel Logic
+    document.addEventListener('DOMContentLoaded', function() {
+      function getAnalysisCategory() {
+        const resultBox = document.getElementById('analysis-result-box');
+        if (!resultBox) return null;
+        const text = resultBox.textContent.toLowerCase();
+        if (text.includes('weed')) return { category: 'weed', label: 'Weed Management' };
+        if (text.includes('pest') || text.includes('disease')) return { category: 'pest', label: 'Pest & Disease' };
+        if (text.includes('soil')) return { category: 'soil', label: 'Soil Monitoring' };
+        if (text.includes('sustainab')) return { category: 'sustainable', label: 'Sustainable Practices' };
+        return null;
+      }
+
+      const analysis = getAnalysisCategory();
+      if (analysis) {
+        const panel = document.getElementById('relatedVideosPanel');
+        const topicText = document.getElementById('related-topic-text');
+        topicText.textContent = `Topic: ${analysis.label}`;
+        panel.style.display = 'block';
+        setTimeout(() => { panel.classList.add('active'); }, 50);
+
+        document.getElementById('watchVideosBtn').onclick = function() {
+          window.location.href = `/training/videos?category=${analysis.category}`;
+        };
+        document.getElementById('closePanelBtn').onclick = function() {
+          panel.classList.remove('active');
+          setTimeout(() => { panel.style.display = 'none'; }, 350);
+        };
+      }
+    });
+
+    // Existing chat logic
     function sendMessage() {
       const input = document.getElementById('user-input');
       const message = input.value.trim();
@@ -274,5 +320,102 @@
     }
   </script>
 
-</body>
+  <style>
+    .slidein-panel {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 9999;
+      display: block;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(.4,0,.2,1), opacity 0.35s;
+      transform: translateY(120px);
+      opacity: 0;
+    }
+    .slidein-panel.active {
+      pointer-events: auto;
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .panel-content {
+      background: #fff;
+      color: #222;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      padding: 18px 14px 12px 14px;
+      max-width: 240px;
+      width: 100%;
+      text-align: center;
+      font-size: 0.97em;
+      animation: fadeInPanel 0.3s;
+    }
+    .panel-content.small-panel {
+      max-width: 210px;
+      padding: 14px 10px 10px 10px;
+      font-size: 0.95em;
+    }
+    .panel-content h3 {
+      font-size: 1.1em;
+      margin-bottom: 10px;
+      color: #2b7a3b;
+    }
+    .panel-content button {
+      margin-top: 8px;
+      font-size: 1em;
+      border-radius: 8px;
+      padding: 12px 0;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .panel-content .video-link {
+      background: linear-gradient(135deg, #2b7a3b 0%, #4caf50 100%);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(43,122,59,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 18px;
+    }
+    .panel-content button#closePanelBtn {
+      background: #eee;
+      color: #333;
+      border: 1px solid #ccc;
+      font-weight: 500;
+    }
+    @keyframes fadeInPanel {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    body.dark .panel-content {
+      background: #222;
+      color: #eee;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.32);
+    }
+    body.dark .panel-content h3 {
+      color: #4caf50;
+    }
+    body.dark .panel-content .video-link {
+      background: linear-gradient(135deg, #4caf50 0%, #2b7a3b 100%);
+      color: #fff;
+    }
+    body.dark .panel-content button#closePanelBtn {
+      background: #333;
+      color: #eee;
+      border: 1px solid #555;
+    }
+    @media (max-width: 600px) {
+      .slidein-panel {
+        right: 8px;
+        bottom: 8px;
+        max-width: 98vw;
+      }
+      .panel-content {
+        max-width: 98vw;
+        padding: 18px 8px 12px 8px;
+      }
+    }
+  </style>
+  </body>
 </html>
