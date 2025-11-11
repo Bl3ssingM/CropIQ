@@ -15,92 +15,11 @@
   <title>{{ _('CropIQ - Analysis Result') }}</title>
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/crop.ico') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style id="dark-mode-style">
-    html.dark { background: #1a1a1a; }
-    html.dark body { background: #1a1a1a; }
-  </style>
-  </script>
-
   <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    .chat-container {
-      margin-top: 40px;
-      border-top: 2px solid #ccc;
-      padding-top: 20px;
-      width: 100%;
-    }
-
-    #chat-box {
-      display: none; 
-      border: 1px solid #ccc;
-      padding: 10px;
-      height: 250px;
-      overflow-y: auto;
-      background: #f9f9f9;
-      margin-bottom: 10px;
-      font-size: 0.95rem;
-      flex-direction: column;
-    }
-
-    .chat-bubble {
-      margin: 6px 0;
-      padding: 8px 12px;
-      border-radius: 8px;
-      max-width: 100%;
-      word-wrap: break-word;
-    }
-
-    .user-msg {
-      background: #e0f0ff;
-      color: #003366;
-      font-weight: bold;
-      align-self: flex-end;
-      max-width: 70%;
-      text-align: left;
-    }
-
-    .bot-msg {
-      background: #eafaea;
-      color: #006400;
-      white-space: pre-wrap;
-      align-self: flex-start;
-      text-align: left;
-      word-break: break-word;
-      max-width: 70%;
-    }
-
-    .bot-msg p {
-      margin: 4px 0;
-    }
-
-    .bot-msg ul {
-      padding-left: 20px;
-      margin: 6px 0;
-    }
-
-    .bot-msg li {
-      margin-bottom: 4px;
-    }
-
-    .chat-input-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    #user-input {
-      flex: 1;
-      padding: 10px;
-      font-size: 1rem;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      min-width: 0;
-    }
+    * { box-sizing: border-box; }
 
     button {
       padding: 10px 18px;
@@ -110,78 +29,119 @@
       border: none;
       border-radius: 6px;
       cursor: pointer;
-      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    button:hover { background: #45a049; }
+    button.stop-btn { background: #d9534f; }
+    button.stop-btn:hover { background: #c9302c; }
+
+    html.dark body { background: #1a1a1a; color: #f1f1f1; }
+    html.dark button { background: #333; color: #fff; border: 1px solid #555; }
+    html.dark button:hover { background: #444; }
+
+    .container { margin-top: 20px; }
+
+    .speech-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      margin-bottom: 30px;
     }
 
-    button:hover {
-      background: #45a049;
+    .chat-container {
+      border-top: 2px solid #ccc;
+      padding-top: 20px;
+      width: 100%;
     }
+    #chat-box {
+      display: none;
+      border: 1px solid #ccc;
+      padding: 10px;
+      height: 250px;
+      overflow-y: auto;
+      background: #f9f9f9;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      flex-direction: column;
+    }
+    .chat-bubble {
+      margin: 6px 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      max-width: 100%;
+      word-wrap: break-word;
+    }
+    .user-msg { background: #e0f0ff; color: #003366; font-weight: bold; align-self: flex-end; }
+    .bot-msg { background: #eafaea; color: #006400; white-space: pre-wrap; align-self: flex-start; }
+    html.dark .chat-bubble.user-msg { background: #1e3555; color: #aad4ff; }
+    html.dark .chat-bubble.bot-msg { background: #2f4f2f; color: #c8f5c8; }
+    html.dark #chat-box { background: #1e1e1e; border-color: #444; }
 
+    .chat-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    #user-input {
+      flex: 1;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
     @media (max-width: 600px) {
-      .chat-input-row {
-        flex-direction: column;
-      }
-
-      #user-input,
-      button {
-        width: 100%;
-      }
-
-      button {
-        margin-top: 6px;
-      }
-
-      #chat-box {
-        height: 200px;
-        font-size: 0.9rem;
-      }
+      .chat-input-row { flex-direction: column; }
+      #user-input, button { width: 100%; }
     }
 
-    html.dark body {
-      background-color: #1a1a1a;
-      color: #f1f1f1;
+    /* Slide-in panel */
+    .slidein-panel {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 9999;
+      transition: transform 0.35s, opacity 0.35s;
+      transform: translateY(120px);
+      opacity: 0;
     }
-
-    html.dark a {
-      color: #8fd0ff;
+    .slidein-panel.active {
+      transform: translateY(0);
+      opacity: 1;
     }
-
-    html.dark .result-box {
-      background-color: #2a2a2a;
-      color: #f1f1f1;
+    .panel-content {
+      background: #fff;
+      color: #222;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      padding: 14px;
+      max-width: 240px;
+      text-align: center;
     }
-
-    html.dark .chat-bubble.user-msg {
-      background: #1e3555;
-      color: #aad4ff;
+    .panel-content button {
+      width: 100%;
+      margin-top: 8px;
+      border-radius: 8px;
+      padding: 12px 0;
     }
-
-    html.dark .chat-bubble.bot-msg {
-      background: #2f4f2f;
-      color: #c8f5c8;
-    }
-
-    html.dark input,
-    html.dark button {
-      background: #333;
+    .video-link {
+      background: linear-gradient(135deg, #2b7a3b 0%, #4caf50 100%);
       color: #fff;
-      border-color: #555;
+      font-weight: 600;
     }
-
-    html.dark #chat-box {
-      background: #1e1e1e;
-      border-color: #444;
+    #closePanelBtn {
+      background: #eee;
+      color: #333;
+      border: 1px solid #ccc;
     }
-
+    html.dark .panel-content { background: #222; color: #eee; }
+    html.dark .video-link { background: linear-gradient(135deg, #4caf50 0%, #2b7a3b 100%); }
   </style>
 </head>
-<body>
 
+<body>
   <header>
     <div class="logo">🌿 CropIQ</div>
-    <nav>
-      <a href="/index">← {{ _('Back to Upload') }}</a>
-    </nav>
+    <nav><a href="/index">← {{ _('Back to Upload') }}</a></nav>
   </header>
 
   <div class="container">
@@ -193,229 +153,215 @@
       </div>
     {% endif %}
 
-    <div class="result-box" id="analysis-result-box">
+    <div class="result-box" id="analysisText">
       {{ result|safe }}
     </div>
 
-    <!-- Related Videos Slide-in Panel -->
-    <div id="relatedVideosPanel" class="slidein-panel" style="display:none;">
-      <div class="panel-content small-panel">
-        <h3 style="margin-top:0;">🎬 {{ _('Want to watch videos related to your analysis?') }}</h3>
+    <!-- Speech Controls -->
+    <div class="speech-controls">
+      <button id="speakResult">🔊 {{ _('Speak Result') }}</button>
+      <button id="stopSpeech" class="stop-btn">⏹️ {{ _('Stop') }}</button>
+    </div>
+
+    <!-- Related Videos -->
+    <div id="relatedVideosPanel" class="slidein-panel">
+      <div class="panel-content">
+        <h3>🎬 {{ _('Want to watch videos related to your analysis?') }}</h3>
         <p id="related-topic-text" style="margin-bottom:14px;font-size:0.98em;"></p>
-        <button id="watchVideosBtn" class="video-link" style="width:100%;margin-bottom:8px;justify-content:flex-start;padding-left:34px;">
-          <span style="margin-left:10px;">{{ _('Watch Videos') }}</span>
-        </button>
-        <button id="closePanelBtn" style="width:100%;background:#eee;color:#333;border:1px solid #ccc;">{{ _('No Thanks') }}</button>
+        <button id="watchVideosBtn" class="video-link">{{ _('Watch Videos') }}</button>
+        <button id="closePanelBtn">{{ _('No Thanks') }}</button>
       </div>
     </div>
 
+    <!-- Chat -->
     <div class="chat-container">
       <h3>💬 {{ _('Have Questions About This Result?') }}</h3>
-
       <div id="chat-box"></div>
-
       <div class="chat-input-row">
         <input type="text" id="user-input" placeholder="{{ _('Ask a question...') }}"/>
         <button onclick="sendMessage()">{{ _('Send') }}</button>
+        <button id="micBtn">🎤 {{ _('Speak') }}</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Related Videos Slide-in Panel Logic
+    // ===================== RELATED VIDEOS =====================
     document.addEventListener('DOMContentLoaded', function() {
-      function getAnalysisCategory() {
-        const resultBox = document.getElementById('analysis-result-box');
-        if (!resultBox) return null;
-        const text = resultBox.textContent.toLowerCase();
-        if (text.includes('weed')) return { category: 'weed', label: 'Weed Management' };
-        if (text.includes('pest') || text.includes('disease')) return { category: 'pest', label: 'Pest & Disease' };
-        if (text.includes('soil')) return { category: 'soil', label: 'Soil Monitoring' };
-        if (text.includes('sustainab')) return { category: 'sustainable', label: 'Sustainable Practices' };
-        return null;
-      }
+      const resultText = document.getElementById('analysisText')?.textContent.toLowerCase() || '';
+      let category = null, label = null;
+      if (resultText.includes('weed')) { category = 'weed'; label = 'Weed Management'; }
+      else if (resultText.includes('pest') || resultText.includes('disease')) { category = 'pest'; label = 'Pest & Disease'; }
+      else if (resultText.includes('soil')) { category = 'soil'; label = 'Soil Monitoring'; }
+      else if (resultText.includes('sustainab')) { category = 'sustainable'; label = 'Sustainable Practices'; }
 
-      const analysis = getAnalysisCategory();
-      if (analysis) {
+      if (category) {
         const panel = document.getElementById('relatedVideosPanel');
-        const topicText = document.getElementById('related-topic-text');
-        topicText.textContent = `Topic: ${analysis.label}`;
-        panel.style.display = 'block';
-        setTimeout(() => { panel.classList.add('active'); }, 50);
-
-        document.getElementById('watchVideosBtn').onclick = function() {
-          window.location.href = `/training/videos?category=${analysis.category}`;
-        };
-        document.getElementById('closePanelBtn').onclick = function() {
-          panel.classList.remove('active');
-          setTimeout(() => { panel.style.display = 'none'; }, 350);
-        };
+        document.getElementById('related-topic-text').textContent = `Topic: ${label}`;
+        panel.classList.add('active');
+        document.getElementById('watchVideosBtn').onclick = () => window.location.href = `/training/videos?category=${category}`;
+        document.getElementById('closePanelBtn').onclick = () => panel.classList.remove('active');
       }
     });
 
-    // Existing chat logic
-    function sendMessage() {
-      const input = document.getElementById('user-input');
-      const message = input.value.trim();
-      if (!message) return;
+    // ===================== SPEECH (TTS) =====================
+    let analysisAudio = null;
+    let analysisPlaying = false;
+    const speakBtn = document.getElementById("speakResult");
+    const stopBtn = document.getElementById("stopSpeech");
+    const analysisText = document.getElementById("analysisText");
 
-      const chatBox = document.getElementById('chat-box');
-      chatBox.style.display = "flex";
+    async function playTTS(text) {
+      try {
+        const res = await fetch("/tts", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ text }),
+        });
+        if (!res.ok) throw new Error("TTS failed");
+        const blob = await res.blob();
+        if (analysisAudio) analysisAudio.pause();
+        const url = URL.createObjectURL(blob);
+        analysisAudio = new Audio(url);
+        analysisAudio.play();
+        analysisPlaying = true;
+        speakBtn.textContent = "🔈 {{ _('Playing...') }}";
+        speakBtn.disabled = true;
+        analysisAudio.onended = () => {
+          analysisPlaying = false;
+          speakBtn.textContent = "🔊 {{ _('Speak Result') }}";
+          speakBtn.disabled = false;
+        };
+      } catch {
+        alert("TTS failed.");
+        speakBtn.disabled = false;
+      }
+    }
 
-      const userBubble = document.createElement("div");
-      userBubble.classList.add("chat-bubble", "user-msg");
-      userBubble.textContent = `🧑‍🌾 {{ _('You') }}: ${message}`;
-      chatBox.appendChild(userBubble);
-      chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+    speakBtn.addEventListener("click", () => {
+      const text = analysisText.innerText.trim();
+      if (!text) return;
+      playTTS(text);
+    });
+    stopBtn.addEventListener("click", () => {
+      if (analysisAudio) { analysisAudio.pause(); analysisAudio.currentTime = 0; }
+      speakBtn.textContent = "🔊 {{ _('Speak Result') }}";
+      speakBtn.disabled = false;
+    });
 
-      input.value = '';
+    // ===================== CHATBOT =====================
+let currentAudio = null; // Keep track of currently playing audio
 
-      let typingBubble;
-      let typingInterval;
-      let dotCount = 0;
+async function playBotTTS(botBubble) {
+  const text = botBubble.querySelector(".bot-text").innerText;
+  try {
+    const res = await fetch("/tts", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ text }),
+    });
+    const blob = await res.blob();
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    currentAudio = new Audio(URL.createObjectURL(blob));
+    currentAudio.play();
+  } catch (err) {
+    console.error("TTS error:", err);
+  }
+}
 
-      const typingTimeout = setTimeout(() => {
-        typingBubble = document.createElement("div");
-        typingBubble.classList.add("chat-bubble", "bot-msg");
-        typingBubble.setAttribute("id", "typing-indicator");
-        typingBubble.innerHTML = `<em>🤖 {{ _('Bot is typing') }}<span id="dots">.</span></em>`;
-        chatBox.appendChild(typingBubble);
-        chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+function stopBotTTS() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+}
 
-        const dotsSpan = typingBubble.querySelector("#dots");
-        typingInterval = setInterval(() => {
-          dotCount = (dotCount + 1) % 4;
-          dotsSpan.textContent = '.'.repeat(dotCount || 1);
-        }, 400);
-      }, 500);
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const message = input.value.trim();
+  if (!message) return;
+  const chatBox = document.getElementById('chat-box');
+  chatBox.style.display = "flex";
 
-      fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: message })
-      })
-      .then(res => res.json())
-      .then(data => {
-        clearTimeout(typingTimeout);
-        clearInterval(typingInterval);
-        if (typingBubble) typingBubble.remove();
+  const userBubble = document.createElement("div");
+  userBubble.classList.add("chat-bubble", "user-msg");
+  userBubble.textContent = `🧑‍🌾 {{ _('You') }}: ${message}`;
+  chatBox.appendChild(userBubble);
+  input.value = '';
 
-        const botBubble = document.createElement("div");
-        botBubble.classList.add("chat-bubble", "bot-msg");
-        botBubble.innerHTML = `<div><strong>🤖 {{ _('Bot') }}:</strong></div>${data.answer}`;
-        chatBox.appendChild(botBubble);
-        chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
-      })
-      .catch(() => {
-        clearTimeout(typingTimeout);
-        clearInterval(typingInterval);
-        if (typingBubble) typingBubble.remove();
+  const typingBubble = document.createElement("div");
+  typingBubble.classList.add("chat-bubble", "bot-msg");
+  typingBubble.innerHTML = `<em>🤖 {{ _('Bot is typing...') }}</em>`;
+  chatBox.appendChild(typingBubble);
+  chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
 
-        const errorBubble = document.createElement("div");
-        errorBubble.classList.add("chat-bubble", "bot-msg");
-        errorBubble.textContent = "⚠️ {{ _('Bot: Something went wrong. Try again.') }}";
-        chatBox.appendChild(errorBubble);
-        chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ question: message })
+    });
+    const data = await res.json();
+    typingBubble.remove();
+
+    const botBubble = document.createElement("div");
+    botBubble.classList.add("chat-bubble", "bot-msg");
+    botBubble.innerHTML = `
+      <div><strong>🤖 {{ _('Bot') }}:</strong></div>
+      <div class="bot-text">${data.answer}</div>
+      <button class="speak-btn">🔊 {{ _('Speak') }}</button>
+      <button class="stop-btn">⏹️ {{ _('Stop') }}</button>
+    `;
+    chatBox.appendChild(botBubble);
+    chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+
+    botBubble.querySelector(".speak-btn").addEventListener("click", () => playBotTTS(botBubble));
+    botBubble.querySelector(".stop-btn").addEventListener("click", stopBotTTS);
+
+  } catch {
+    typingBubble.remove();
+    const err = document.createElement("div");
+    err.classList.add("chat-bubble", "bot-msg");
+    err.textContent = "⚠️ {{ _('Bot: Something went wrong. Try again.') }}";
+    chatBox.appendChild(err);
+  }
+}
+
+    // ===================== VOICE TO TEXT =====================
+    const micBtn = document.getElementById("micBtn");
+    const userInput = document.getElementById("user-input");
+    const appLang = "{{ get_locale() }}";
+    const langMap = { en: "en-US", af: "af-ZA", zu: "zu-ZA" };
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SR();
+      recognition.lang = langMap[appLang] || "en-US";
+      recognition.interimResults = false;
+
+      micBtn.addEventListener("click", () => {
+        try {
+          recognition.start();
+          micBtn.textContent = "🎙️ {{ _('Listening...') }}";
+          micBtn.disabled = true;
+        } catch (err) {
+          alert("Microphone not available.");
+        }
       });
+
+      recognition.onresult = e => userInput.value = e.results[0][0].transcript;
+      recognition.onerror = e => alert("Voice error: " + e.error);
+      recognition.onend = () => {
+        micBtn.textContent = "🎤 {{ _('Speak') }}";
+        micBtn.disabled = false;
+      };
+    } else {
+      micBtn.style.display = "none";
     }
   </script>
-
-  <style>
-    .slidein-panel {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      z-index: 9999;
-      display: block;
-      pointer-events: none;
-      transition: transform 0.35s cubic-bezier(.4,0,.2,1), opacity 0.35s;
-      transform: translateY(120px);
-      opacity: 0;
-    }
-    .slidein-panel.active {
-      pointer-events: auto;
-      transform: translateY(0);
-      opacity: 1;
-    }
-    .panel-content {
-      background: #fff;
-      color: #222;
-      border-radius: 16px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-      padding: 18px 14px 12px 14px;
-      max-width: 240px;
-      width: 100%;
-      text-align: center;
-      font-size: 0.97em;
-      animation: fadeInPanel 0.3s;
-    }
-    .panel-content.small-panel {
-      max-width: 210px;
-      padding: 14px 10px 10px 10px;
-      font-size: 0.95em;
-    }
-    .panel-content h3 {
-      font-size: 1.1em;
-      margin-bottom: 10px;
-      color: #2b7a3b;
-    }
-    .panel-content button {
-      margin-top: 8px;
-      font-size: 1em;
-      border-radius: 8px;
-      padding: 12px 0;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .panel-content .video-link {
-      background: linear-gradient(135deg, #2b7a3b 0%, #4caf50 100%);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      box-shadow: 0 2px 8px rgba(43,122,59,0.08);
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      padding-left: 18px;
-    }
-    .panel-content button#closePanelBtn {
-      background: #eee;
-      color: #333;
-      border: 1px solid #ccc;
-      font-weight: 500;
-    }
-    @keyframes fadeInPanel {
-      from { opacity: 0; transform: translateY(40px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    body.dark .panel-content {
-      background: #222;
-      color: #eee;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.32);
-    }
-    body.dark .panel-content h3 {
-      color: #4caf50;
-    }
-    body.dark .panel-content .video-link {
-      background: linear-gradient(135deg, #4caf50 0%, #2b7a3b 100%);
-      color: #fff;
-    }
-    body.dark .panel-content button#closePanelBtn {
-      background: #333;
-      color: #eee;
-      border: 1px solid #555;
-    }
-    @media (max-width: 600px) {
-      .slidein-panel {
-        right: 8px;
-        bottom: 8px;
-        max-width: 98vw;
-      }
-      .panel-content {
-        max-width: 98vw;
-        padding: 18px 8px 12px 8px;
-      }
-    }
-  </style>
-  </body>
+</body>
 </html>

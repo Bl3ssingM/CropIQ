@@ -775,3 +775,72 @@ msgstr "Umhlahlandlela Wokulima Ngokuzinzile"
 
 msgid "Practices for long-term sustainable and eco-friendly farming."
 msgstr "Izindlela zokulima ezizinzile nezilungele imvelo zesikhathi eside."
+
+msgid "Total Analyses"
+msgstr "Ukuhlaziywa Konke"
+
+msgid "Crops Analyzed"
+msgstr "Izitshalo Ezahluliwe"
+
+msgid "Member Since"
+msgstr "Ilungu Kusukela"
+
+msgid "Recently"
+msgstr "Muva nje"
+
+msgid "Completed This Month"
+msgstr "Kuqediwe Kule Nyanga"
+
+msgid "Good"
+msgstr "Kuhle"
+
+msgid "Overall Health"
+msgstr "Impilo Yonke"
+
+msgid "Search analyses..."
+msgstr "Sesha ukuhlaziywa..."
+
+msgid "🛡️ Pest & Disease Detection"
+msgstr "🛡️ Ukutholakala Kwezibungu Nezifo"
+
+msgid "🌿 Weed Management"
+msgstr "🌿 Ukuphathwa Kwezinkunkuma"
+
+msgid "🌱 Soil Monitoring"
+msgstr "🌱 Ukubhekwa Komhlabathi"
+
+msgid "📘 Training & Knowledge Hub"
+msgstr "📘 Isikhungo Sokuqeqesha Nokwazi"
+
+msgid "Speak Result"
+msgstr "Khuluma Umphumela"
+
+msgid "Stop"
+msgstr "Misa"
+
+msgid "Speak"
+msgstr "Khuluma"
+
+msgid "Enhance your farming knowledge with our curated collection of educational videos on crop diseases, weed management, soil monitoring, and sustainable farming practices."
+msgstr "Thuthukisa ulwazi lwakho lokulima ngokuqoqwa kwethu okuhlolwe kwevidiyo zemfundo ngezifo zezitshalo, ukuphathwa kwezinkunkuma, ukubhekwa komhlabathi, nezindlela zokulima ezizinzile."
+
+msgid "Search for videos by title, topic, or keywords..."
+msgstr "Sesha amavidiyo ngegama lesihloko, isihloko, noma amagama angukhiye..."
+
+msgid "Please select a video category above"
+msgstr "Sicela ukhethe isigaba sevidiyo ngenhla"
+
+msgid "Choose from Pest & Disease, Weed Management, or Soil Monitoring to start watching related videos"
+msgstr "Khetha ku-Pest & Disease, Weed Management, noma Soil Monitoring ukuqala ukubuka amavidiyo ahlobene"
+
+msgid "No videos found matching your criteria"
+msgstr "Awekho amavidiyo atholakele ahambisana nezimo zakho"
+
+msgid "Try adjusting your search terms or browse all categories"
+msgstr "Zama ukulungisa amagama okusesha noma uphenye zonke izigaba"
+
+msgid "Browse manuals, research papers, and charts to expand your knowledge. Preview or download resources to keep them on your device."
+msgstr "Phenya izincwadi, amaphepha ocwaningo, namashadi ukuze wandise ulwazi lwakho. Buka kuqala noma ulande izinsiza ukuze uzigcine kudivayisi yakho."
+
+msgid "Search for resources by title, topic, or keywords..."
+msgstr "Sesha izinsiza ngegama lesihloko, isihloko, noma amagama angukhiye..."

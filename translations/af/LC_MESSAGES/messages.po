@@ -776,3 +776,72 @@ msgstr "Gids vir Volhoubare Boerdery"
 
 msgid "Practices for long-term sustainable and eco-friendly farming."
 msgstr "Praktyke vir langtermyn volhoubare en omgewingsvriendelike boerdery."
+
+msgid "Total Analyses"
+msgstr "Totale Analises"
+
+msgid "Crops Analyzed"
+msgstr "Ontledede Gewasse"
+
+msgid "Member Since"
+msgstr "Lid Sedert"
+
+msgid "Recently"
+msgstr "Onlangs"
+
+msgid "Completed This Month"
+msgstr "Voltooi Hierdie Maand"
+
+msgid "Good"
+msgstr "Goeie"
+
+msgid "Overall Health"
+msgstr "Algemene Gesondheid"
+
+msgid "Search analyses..."
+msgstr "Soek analises..."
+
+msgid "🛡️ Pest & Disease Detection"
+msgstr "🛡️ Plaag- en Siekteopsporing"
+
+msgid "🌿 Weed Management"
+msgstr "🌿 Onkruidbeheer"
+
+msgid "🌱 Soil Monitoring"
+msgstr "🌱 Bodemmonitering"
+
+msgid "📘 Training & Knowledge Hub"
+msgstr "📘 Opleiding- en Kennisentrum"
+
+msgid "Speak Result"
+msgstr "Lees Resultaat Voor"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Speak"
+msgstr "Praat"
+
+msgid "Enhance your farming knowledge with our curated collection of educational videos on crop diseases, weed management, soil monitoring, and sustainable farming practices."
+msgstr "Verbeter jou boerderykennis met ons gekeurde versameling opvoedkundige video's oor gewassiektes, onkruidbeheer, bodemmonitering en volhoubare boerderypraktyke."
+
+msgid "Search for videos by title, topic, or keywords..."
+msgstr "Soek video's volgens titel, onderwerp of sleutelwoorde..."
+
+msgid "Please select a video category above"
+msgstr "Kies asseblief 'n videokategorie hierbo"
+
+msgid "Choose from Pest & Disease, Weed Management, or Soil Monitoring to start watching related videos"
+msgstr "Kies uit Plaag & Siekte, Onkruidbeheer of Bodemmonitering om verwante video's te begin kyk"
+
+msgid "No videos found matching your criteria"
+msgstr "Geen video's gevind wat by jou kriteria pas nie"
+
+msgid "Try adjusting your search terms or browse all categories"
+msgstr "Probeer om jou soekterme aan te pas of blaai deur alle kategorieë"
+
+msgid "Browse manuals, research papers, and charts to expand your knowledge. Preview or download resources to keep them on your device."
+msgstr "Blaai deur handleidings, navorsingsartikels en kaarte om jou kennis uit te brei. Voorskou of laai hulpbronne af om dit op jou toestel te hou."
+
+msgid "Search for resources by title, topic, or keywords..."
+msgstr "Soek hulpbronne volgens titel, onderwerp of sleutelwoorde..."

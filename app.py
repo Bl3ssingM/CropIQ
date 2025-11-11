@@ -3,11 +3,14 @@ import base64
 import requests
 import markdown
 import re
+import io
+import threading
+from gtts import gTTS
 from datetime import datetime, timezone, timedelta
 from functools import lru_cache
 from flask import (
     Flask, render_template, request,
-    redirect, url_for, session, send_from_directory, jsonify
+    redirect, url_for, session, send_from_directory, jsonify, send_file
 )
 from dotenv import load_dotenv
 
@@ -141,6 +144,7 @@ def uploaded_file(filename):
 
 
 from flask_babel import Babel, get_locale
+from flask import session, request, jsonify, redirect
 
 babel = Babel(app)
 
@@ -148,26 +152,49 @@ babel = Babel(app)
 def inject_get_locale():
     return dict(get_locale=get_locale)
 
-
-from flask_babel import Babel
-from flask import session
-babel = Babel(app)
-
 LANGUAGES = {
     'en': 'English',
     'af': 'Afrikaans',
     'zu': 'Zulu'
 }
 
+babel = Babel(app)
+
 def get_locale():
-    # Check session first
+    """Detect user language preference (session first, then browser)."""
     lang = session.get('language')
-    if lang in ['en', 'af', 'zu']:
+    if lang in LANGUAGES:
         return lang
-    # Fallback to browser language
-    return request.accept_languages.best_match(['en', 'af', 'zu'])
+    return request.accept_languages.best_match(LANGUAGES.keys())
 
 babel = Babel(app, locale_selector=get_locale)
+
+# Inject language info into templates
+@app.context_processor
+def inject_get_locale():
+    return dict(get_locale=get_locale, LANGUAGES=LANGUAGES)
+
+# ================================
+# 🗣 Language Switch Route
+# ================================
+@app.route('/set_language/<lang>')
+def set_language(lang):
+    """Update user’s session language preference."""
+    if lang not in LANGUAGES:
+        return jsonify({'error': 'Unsupported language'}), 400
+
+    session['language'] = lang
+    print(f"🌐 Language set to: {lang}")
+
+    # Optional redirect (useful if triggered via a dropdown)
+    next_url = request.args.get('next')
+    if next_url:
+        return redirect(next_url)
+
+    return jsonify({
+        'message': f'Language switched to {LANGUAGES[lang]}',
+        'lang': lang
+    })
 
 
 cred = credentials.Certificate("firebase-adminsdk.json")
@@ -305,6 +332,59 @@ def home():
     # Default to signup mode by passing a flag
     return render_template("auth.html", default_signup=True)
 
+# ===================== TTS =====================
+speech_cache = {}
+speech_lock = threading.Lock()
+
+@app.route('/tts', methods=['POST'])
+def tts():
+    try:
+        data = request.get_json(silent=True) or {}
+        text = (data.get('text') or "").strip()
+        if not text:
+            return jsonify({'error': 'No text provided'}), 400
+
+        # Determine language from Babel
+        lang = str(get_locale() or 'en')
+        if lang not in LANGUAGES:
+            lang = 'en'
+        print(f"🗣 Generating TTS for language: {lang}")
+
+        # Generate cache key
+        key = hash((text, lang))
+
+        # Thread-safe cache lookup
+        with speech_lock:
+            if key in speech_cache:
+                print("🪄 Using cached speech")
+                return send_file(io.BytesIO(speech_cache[key]), mimetype='audio/mpeg')
+
+        # Generate new speech (outside lock for concurrency)
+        try:
+            tts = gTTS(text, lang=lang)
+            mp3_fp = io.BytesIO()
+            tts.write_to_fp(mp3_fp)
+            mp3_fp.seek(0)
+            audio_data = mp3_fp.getvalue()
+        except Exception as e:
+            print(f"❌ TTS generation failed: {e}")
+            return jsonify({'error': 'TTS generation failed'}), 500
+
+        # Cache the generated result
+        with speech_lock:
+            if len(speech_cache) > 100:  # limit cache size
+                oldest_key = next(iter(speech_cache))
+                speech_cache.pop(oldest_key)
+            speech_cache[key] = audio_data
+
+        # Return audio file
+        return send_file(io.BytesIO(audio_data), mimetype='audio/mpeg')
+
+    except Exception as e:
+        print(f"🔥 Unexpected TTS error: {e}")
+        return jsonify({'error': 'Internal server error'}), 500
+    
+    
 @app.route("/register", methods=["POST"])
 def register():
     data = request.get_json()
