@@ -1379,8 +1379,90 @@ def clean_markdown(text):
     text = re.sub(r'\n{3,}', '\n\n', text)
     return text
 
-@app.route("/api/chat", methods=["POST"])
-def chat_about_result():
+@app.route("/api/chat/send", methods=["POST"])
+def api_chat_send():
+    if "user_uid" not in session:
+        return jsonify({"error": "unauthenticated"}), 401
+
+    payload = request.get_json(silent=True) or {}
+    chat_id = payload.get("chat_id")
+    user_msg = payload.get("message", "").strip()
+    context = payload.get("context")
+    
+    if not user_msg:
+        return jsonify({"error": "empty message"}), 400
+
+    uid = session["user_uid"]
+    chat_ref, is_new = get_or_create_chat(uid, chat_id)
+
+    save_message(chat_ref, user_msg, is_user=True)
+
+    history_messages = load_messages(chat_ref)
+    gemini_history = format_messages_for_gemini(history_messages)
+
+    lang = session.get("language", "en")
+    lang_name = LANG_MAP.get(lang, "English")
+
+    system_prompt = (
+        f"You are CropIQ, a helpful and friendly farming assistant. "
+        f"Always respond in {lang_name}, regardless of the user input language. "
+        "Keep responses concise, helpful, and use markdown (like **bold** or lists) and emojis 🌾."
+    )
+
+    if is_new and context:
+        system_prompt += (
+            "\n\n--- IMPORTANT CONTEXT ---\n"
+            "The user is starting this chat from their dashboard. Their recent analyses are:\n"
+            f"{context}\n"
+            "Use this context to answer their first question if it's relevant.\n"
+            "---------------------------"
+        )
+
+    gemini_payload = {
+        "contents": gemini_history,
+        "system_instruction": {"parts": [{"text": system_prompt}]}
+    }
+
+    try:
+        resp = requests.post(GEMINI_API_URL, json=gemini_payload, timeout=12)
+        resp.raise_for_status()
+        raw_text = (
+            resp.json()
+            .get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", "I’m not sure how to help with that.")
+            .strip()
+        )
+        bot_html = markdown.markdown(raw_text)
+    except Exception as e:
+        print(f"❌ Gemini chat error: {e}")
+        bot_html = "<p>Sorry, I couldn’t reach the AI right now.</p>"
+
+    save_message(chat_ref, bot_html, is_user=False)
+
+    if is_new:
+        try:
+            title_prompt = (
+                f"Based on this user's first message: \"{user_msg}\", "
+                "create a very short chat title (4 words max). "
+                "Return *only* the title, nothing else."
+            )
+            title_resp = requests.post(
+                GEMINI_API_URL,
+                json={"contents": [{"parts": [{"text": title_prompt}]}]},
+                timeout=5
+            )
+            new_title = title_resp.json().get("candidates", [{}])[0] \
+                                .get("content", {}).get("parts", [{}])[0] \
+                                .get("text", "New Chat").strip().replace("*", "")
+            chat_ref.set({"title": new_title}, merge=True)
+        except Exception:
+            pass
+
+    messages = load_messages(chat_ref)
+    return jsonify({"chat_id": chat_ref.id, "title": chat_ref.get("title") or "CropIQ Assistant", "messages": messages})
+
     if "user_email" not in session:
         return jsonify({"answer": "⚠️ Please log in first."}), 401
 
@@ -1457,7 +1539,121 @@ def chat_about_result():
     except Exception as e:
         print("❌ Chatbot error:", e)
         return jsonify({"answer": "⚠️ Something went wrong. Try again later."}), 500
+@app.route("/api/chat/rename/<chat_id>", methods=["PUT"])
+def api_chat_rename(chat_id):
+    if "user_uid" not in session:
+        return jsonify({"error": "unauthenticated"}), 401
 
+    uid = session["user_uid"]
+    payload = request.get_json(silent=True) or {}
+    new_title = payload.get("title", "").strip()
+
+    if not new_title:
+        return jsonify({"error": "new title is empty"}), 400
+
+    try:
+        chat_ref = db.collection("users").document(uid).collection("chats").document(chat_id)
+        chat_ref.set({"title": new_title}, merge=True)
+        return jsonify({"status": "success", "new_title": new_title})
+    except Exception as e:
+        print(f"Error renaming chat: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/chat/<chat_id>", methods=["DELETE"])
+def api_chat_delete(chat_id):
+    if "user_uid" not in session:
+        return jsonify({"error": "unauthenticated"}), 401
+
+    uid = session["user_uid"]
+
+    try:
+        chat_ref = db.collection("users").document(uid).collection("chats").document(chat_id)
+        messages_coll_ref = chat_ref.collection("messages")
+        delete_firestore_collection(messages_coll_ref, batch_size=50)
+        chat_ref.delete()
+        return jsonify({"status": "success"})
+    except Exception as e:
+        print(f"Error deleting chat: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/chat", methods=["POST"])
+def chat_about_result():
+    if "user_email" not in session:
+        return jsonify({"answer": "⚠️ Please log in first."}), 401
+
+    if request.is_json:
+        question = request.json.get("question", "").strip()
+    else:
+        question = request.form.get("question", "").strip()
+
+    if not question:
+        return jsonify({"answer": "❓ Please enter a valid question."}), 400
+
+    context = session.get("analysis_result", "No analysis result available.")
+    functionality = session.get("analysis_type", "unknown analysis type")
+
+    user_lang = session.get("language", "en")
+    LANG_MAP = {"en": "English", "af": "Afrikaans", "zu": "Zulu"}
+    lang_name = LANG_MAP.get(user_lang, "English")
+
+    system_prompt = (
+        f"You are a helpful and friendly farming assistant. "
+        f"Always respond in {lang_name}, regardless of the user input language.\n\n"
+        f"🔍 Current analysis type: {functionality}\n"
+        f"📊 Crop analysis result:\n{context}\n\n"
+        "Please respond based on the type of user question:\n"
+        "1. 💬 If the user is being friendly or says hello, respond casually with a greeting.\n"
+        "2. 🌿 If the question is about the **current analysis type**, answer clearly and helpfully.\n"
+        "3. 🚫 If the question is about a **different analysis type**, respond kindly with:\n"
+        f"   'This result is for **{functionality}** only. Please upload a new image.'\n"
+        "4. ❓ If unrelated to farming, respond playfully like:\n"
+        "   'I’m your friendly farming assistant 🤖🌾 here to help with crop analysis!'\n\n"
+        "When answering:\n- Use short headings/bullets\n- Add emojis 😊\n- Keep responses simple"
+    )
+
+    chat_history = session.get("chat_history", [])
+    chat_history.append({"role": "user", "parts": [{"text": question}]})
+
+    payload = {
+        "contents": chat_history,
+        "system_instruction": {"parts": [{"text": system_prompt}]} if len(chat_history) == 1 else {}
+    }
+
+    try:
+        response = requests.post(
+            GEMINI_API_URL,
+            headers={"Content-Type": "application/json"},
+            json=payload,
+            timeout=10
+        )
+        response.raise_for_status()
+        gemini_reply = response.json()
+
+        raw_text = (
+            gemini_reply.get("candidates", [{}])[0]
+            .get("content", {}).get("parts", [{}])[0]
+            .get("text", "").strip()
+        )
+
+        if not raw_text:
+            return jsonify({"answer": "⚠️ Sorry, I couldn't generate a response."})
+
+        chat_history.append({"role": "model", "parts": [{"text": raw_text}]})
+
+        # Insert system prompt as initial message for chat structure
+        if len(chat_history) == 2:
+            chat_history.insert(0, {"role": "user", "parts": [{"text": system_prompt}]})
+            chat_history.insert(1, {"role": "model", "parts": [{"text": "OK, I'm ready to help!"}]})
+
+        session["chat_history"] = chat_history
+
+        formatted_answer = markdown.markdown(clean_markdown(raw_text))
+        return jsonify({"answer": formatted_answer})
+
+    except Exception as e:
+        print("❌ Chatbot error:", e)
+        return jsonify({"answer": "⚠️ Something went wrong. Try again later."}), 500
 
 def generate_farming_tip(user_email):
     last_result_doc = db.collection("analysis_results") \

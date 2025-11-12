@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="{{ session.get('language', 'en') }}">
-  <script>
-    (function() {
-      try {
-        if (localStorage.getItem('darkmode') === 'enabled') {
-          document.write('<body class="dark">');
-        } else {
-          document.write('<body>');
-        }
-      } catch(e) {
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem('darkmode') === 'enabled') {
+        document.write('<body class="dark">');
+      } else {
         document.write('<body>');
       }
-    })();
-  </script>
+    } catch (e) {
+      document.write('<body>');
+    }
+  })();
+</script>
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +21,9 @@
   <title>{{ _('CropIQ Dashboard') }}</title>
   <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='chat_fab.css') }}">
+
   <style>
     .dashboard-container {
       padding: 2rem;
@@ -82,7 +86,8 @@
       box-shadow: 0 0 0 3px rgba(43, 122, 59, 0.1);
     }
 
-    .quick-actions, .recent-analyses {
+    .quick-actions,
+    .recent-analyses {
       display: grid;
       gap: 1rem;
       margin-bottom: 2rem;
@@ -193,13 +198,13 @@
       border-left-color: #ffc107;
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
-
   </style>
 </head>
+
 <body class="{{ 'dark' if session.get('darkmode')=='enabled' else '' }}">
   <header>
-    <div class="logo">🌿 CropIQ</div>
-    <div class="hamburger" onclick="toggleSidebar()">☰</div>
+    <div class="logo">CropIQ</div>
+    <div class="hamburger" onclick="toggleSidebar()">Menu</div>
 
     <nav class="desktop-nav">
       <a href="/index">{{ _('Home') }}</a>
@@ -211,27 +216,101 @@
       <div class="dark-toggle-container">
         <input type="checkbox" id="darkmode-toggle" />
         <label for="darkmode-toggle" class="dark-toggle-label">
-        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
-          <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)" width="40.001" height="16" />
-          <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001" height="16" />
-          <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)" width="40.001" height="16" />
-          <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)" width="16" height="39.999" />
-          <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)" width="40.001" height="16" />
-          <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)" width="40.001" height="16" />
-          <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)" width="40.001" height="16" />
-          <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16" height="39.999" />
-          <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
+          <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+            x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
+            <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)"
+              width="40.001" height="16" />
+            <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001"
+              height="16" />
+            <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)"
+              width="40.001" height="16" />
+            <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)"
+              width="16" height="39.999" />
+            <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)"
+              width="40.001" height="16" />
+            <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)"
+              width="40.001" height="16" />
+            <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)"
+              width="40.001" height="16" />
+            <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16"
+              height="39.999" />
+            <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
               c-79.4,0-144-64.6-144-144s64.6-144,144-144s144,64.6,144,144S327.4,392,248,392z" />
+            <rect x="240" width="16" height="72" />
+            <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999"
+              height="16" />
+            <rect y="240" width="72" height="16" />
+            <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16"
+              height="71.999" />
+            <rect x="240" y="424" width="16" height="72" />
+            <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)"
+              width="71.999" height="16" />
+            <rect x="424" y="240" width="72" height="16" />
+            <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16"
+              height="71.999" />
+          </svg>
+          <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+            x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;"
+            xml:space="preserve">
+            <path d="M25.068,48.889c-9.173,0-18.017-5.06-22.396-13.804C-3.373,23.008,1.164,8.467,13.003,1.979l2.061-1.129l-0.615,2.268
+              c-1.479,5.459-0.899,11.25,1.633,16.306c2.75,5.493,7.476,9.587,13.305,11.526c5.831,1.939,12.065,1.492,17.559-1.258v0
+              c0.25-0.125,0.492-0.258,0.734-0.391l2.061-1.13l-0.585,2.252c-1.863,6.873-6.577,12.639-12.933,15.822
+              C32.639,48.039,28.825,48.888,25.068,48.889z M12.002,4.936c-9.413,6.428-12.756,18.837-7.54,29.253
+              c5.678,11.34,19.522,15.945,30.864,10.268c5.154-2.582,9.136-7.012,11.181-12.357c-5.632,2.427-11.882,2.702-17.752,0.748
+              c-6.337-2.108-11.473-6.557-14.463-12.528C11.899,15.541,11.11,10.16,12.002,4.936z" />
+          </svg>
+        </label>
+      </div>
+    </nav>
+  </header>
+
+  <div id="sidebar" class="sidebar">
+    <a href="/index">{{ _('Home') }}</a>
+    <a href="/diagnostics">{{ _('Diagnostics') }}</a>
+    <a href="/training">{{ _('Training') }}</a>
+    <a href="/dashboard">{{ _('Dashboard') }}</a>
+    <a href="/account">{{ _('Account') }}</a>
+    <a href="/logout">{{ _('Sign Out') }}</a>
+    <div class="dark-toggle-container" style="margin-top: 8px;">
+      <input type="checkbox" id="darkmode-toggle-sidebar" />
+      <label for="darkmode-toggle-sidebar" class="dark-toggle-label">
+
+        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+          x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
+          <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)"
+            width="40.001" height="16" />
+          <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001"
+            height="16" />
+          <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)" width="40.001"
+            height="16" />
+          <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)" width="16"
+            height="39.999" />
+          <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)"
+            width="40.001" height="16" />
+          <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)"
+            width="40.001" height="16" />
+          <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)"
+            width="40.001" height="16" />
+          <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16"
+            height="39.999" />
+          <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
+            c-79.4,0-144-64.6-144-144s64.6-144,144-144s144,64.6,144,144S327.4,392,248,392z" />
           <rect x="240" width="16" height="72" />
-          <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999" height="16" />
+          <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999"
+            height="16" />
           <rect y="240" width="72" height="16" />
-          <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16" height="71.999" />
+          <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16"
+            height="71.999" />
           <rect x="240" y="424" width="16" height="72" />
-          <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)" width="71.999" height="16" />
+          <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)"
+            width="71.999" height="16" />
           <rect x="424" y="240" width="72" height="16" />
-          <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16" height="71.999" />
+          <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16"
+            height="71.999" />
         </svg>
-        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;" xml:space="preserve">
+        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+          x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;"
+          xml:space="preserve">
           <path d="M25.068,48.889c-9.173,0-18.017-5.06-22.396-13.804C-3.373,23.008,1.164,8.467,13.003,1.979l2.061-1.129l-0.615,2.268
             c-1.479,5.459-0.899,11.25,1.633,16.306c2.75,5.493,7.476,9.587,13.305,11.526c5.831,1.939,12.065,1.492,17.559-1.258v0
             c0.25-0.125,0.492-0.258,0.734-0.391l2.061-1.13l-0.585,2.252c-1.863,6.873-6.577,12.639-12.933,15.822
@@ -240,57 +319,13 @@
             c-6.337-2.108-11.473-6.557-14.463-12.528C11.899,15.541,11.11,10.16,12.002,4.936z" />
         </svg>
       </label>
-      </div>
-    </nav>
-  </header>
-
-  <div id="sidebar" class="sidebar">
-    <a href="/index">{{ _('Home') }}</a>
-    <a href="#">{{ _('Diagnostics') }}</a>
-    <a href="/training">{{ _('Training') }}</a>
-    <a href="/dashboard">{{ _('Dashboard') }}</a>
-    <a href="/account">{{ _('Account') }}</a>
-    <a href="/logout">{{ _('Sign Out') }}</a>
-    <div class="dark-toggle-container" style="margin-top: 8px;">
-      <input type="checkbox" id="darkmode-toggle-sidebar" />
-      <label for="darkmode-toggle-sidebar" class="dark-toggle-label">
-      
-        <svg version="1.1" class="sun" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 496 496" style="enable-background:new 0 0 496 496;" xml:space="preserve">
-          <rect x="152.994" y="58.921" transform="matrix(0.3827 0.9239 -0.9239 0.3827 168.6176 -118.5145)" width="40.001" height="16" />
-          <rect x="46.9" y="164.979" transform="matrix(0.9239 0.3827 -0.3827 0.9239 71.29 -12.4346)" width="40.001" height="16" />
-          <rect x="46.947" y="315.048" transform="matrix(0.9239 -0.3827 0.3827 0.9239 -118.531 50.2116)" width="40.001" height="16" />
-          <rect x="164.966" y="409.112" transform="matrix(-0.9238 -0.3828 0.3828 -0.9238 168.4872 891.7491)" width="16" height="39.999" />
-          <rect x="303.031" y="421.036" transform="matrix(-0.3827 -0.9239 0.9239 -0.3827 50.2758 891.6655)" width="40.001" height="16" />
-          <rect x="409.088" y="315.018" transform="matrix(-0.9239 -0.3827 0.3827 -0.9239 701.898 785.6559)" width="40.001" height="16" />
-          <rect x="409.054" y="165.011" transform="matrix(-0.9239 0.3827 -0.3827 -0.9239 891.6585 168.6574)" width="40.001" height="16" />
-          <rect x="315.001" y="46.895" transform="matrix(0.9238 0.3828 -0.3828 0.9238 50.212 -118.5529)" width="16" height="39.999" />
-          <path d="M248,88c-88.224,0-160,71.776-160,160s71.776,160,160,160s160-71.776,160-160S336.224,88,248,88z M248,392
-              c-79.4,0-144-64.6-144-144s64.6-144,144-144s144,64.6,144,144S327.4,392,248,392z" />
-          <rect x="240" width="16" height="72" />
-          <rect x="62.097" y="90.096" transform="matrix(0.7071 0.7071 -0.7071 0.7071 98.0963 -40.6334)" width="71.999" height="16" />
-          <rect y="240" width="72" height="16" />
-          <rect x="90.091" y="361.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 -113.9157 748.643)" width="16" height="71.999" />
-          <rect x="240" y="424" width="16" height="72" />
-          <rect x="361.881" y="389.915" transform="matrix(-0.7071 -0.7071 0.7071 -0.7071 397.8562 960.6281)" width="71.999" height="16" />
-          <rect x="424" y="240" width="72" height="16" />
-          <rect x="389.911" y="62.091" transform="matrix(0.7071 0.7071 -0.7071 0.7071 185.9067 -252.6357)" width="16" height="71.999" />
-        </svg>
-        <svg version="1.1" class="moon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 49.739 49.739" style="enable-background:new 0 0 49.739 49.739;" xml:space="preserve">
-          <path d="M25.068,48.889c-9.173,0-18.017-5.06-22.396-13.804C-3.373,23.008,1.164,8.467,13.003,1.979l2.061-1.129l-0.615,2.268
-            c-1.479,5.459-0.899,11.25,1.633,16.306c2.75,5.493,7.476,9.587,13.305,11.526c5.831,1.939,12.065,1.492,17.559-1.258v0
-            c0.25-0.125,0.492-0.258,0.734-0.391l2.061-1.13l-0.585,2.252c-1.863,6.873-6.577,12.639-12.933,15.822
-            C32.639,48.039,28.825,48.888,25.068,48.889z M12.002,4.936c-9.413,6.428-12.756,18.837-7.54,29.253
-            c5.678,11.34,19.522,15.945,30.864,10.268c5.154-2.582,9.136-7.012,11.181-12.357c-5.632,2.427-11.882,2.702-17.752,0.748
-            c-6.337-2.108-11.473-6.557-14.463-12.528C11.899,15.541,11.11,10.16,12.002,4.936z" />
-        </svg>
-        </label>
     </div>
   </div>
 
   <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
 
   <div class="dashboard-container">
-    <div class="welcome">👋 {{ _('Welcome back, Farmer!') }}</div>
+    <div class="welcome">Welcome back, Farmer!</div>
 
     <div class="stats-section">
       <div class="stat-card">
@@ -312,50 +347,96 @@
     </div>
 
     <div class="quick-actions">
-      <div class="dashboard-card" onclick="location.href='/index'" role="button" tabindex="0" aria-label="Upload new image">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 8px;">
-          <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" fill="currentColor"/>
+      <div class="dashboard-card" onclick="location.href='/index'" role="button" tabindex="0"
+        aria-label="Upload new image">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+          style="margin-bottom: 8px;">
+          <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"
+            fill="currentColor" />
         </svg>
         {{ _('Upload New Image') }}
       </div>
-      <div class="dashboard-card" onclick="location.href='/training'" role="button" tabindex="0" aria-label="Access training hub">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 8px;">
-          <path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z" fill="currentColor"/>
+      <div class="dashboard-card" onclick="location.href='/training'" role="button" tabindex="0"
+        aria-label="Access training hub">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+          style="margin-bottom: 8px;">
+          <path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z"
+            fill="currentColor" />
         </svg>
         {{ _('Training Hub') }}
       </div>
-      <div class="dashboard-card" onclick="location.href='/history'" role="button" tabindex="0" aria-label="View all time results">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 8px;">
-          <path d="M3,6V8H21V6H3M3,10V12H21V10H3M3,14V16H21V14H3M20,18H16V20H20V18Z" fill="currentColor"/>
+      <div class="dashboard-card" onclick="location.href='/history'" role="button" tabindex="0"
+        aria-label="View all time results">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+          style="margin-bottom: 8px;">
+          <path d="M3,6V8H21V6H3M3,10V12H21V10H3M3,14V16H21V14H3M20,18H16V20H20V18Z" fill="currentColor" />
         </svg>
         {{ _('All Time Results') }}
       </div>
     </div>
 
-    <h3>🌾 {{ _('Daily tips:') }}</h3>
+    <h3>Daily tips:</h3>
     <div class="notification-box" id="farming-tip-box">
       {% if analyses and tip_text and "No tip available" not in tip_text %}
-        {{ tip_text | safe }}
+      {{ tip_text | safe }}
       {% else %}
-        🌱 {{ _('No tip available yet. Upload an image to get personalized advice!') }}
+      No tip available yet. Upload an image to get personalized advice!
       {% endif %}
     </div>
 
-    <h3>📊 {{ _('Recent Analyses') }}</h3>
+    <h3>Recent Analyses</h3>
     {% if analyses %}
     <div class="recent-analyses" id="analyses-grid">
       {% for a in analyses %}
-      <div class="dashboard-card analysis-item" onclick="location.href='/analysis/{{ a.id }}'" data-task="{{ a.task }}" role="button" tabindex="0" aria-label="View analysis: {{ a.task }}">
-        <img src="{{ url_for('uploaded_file', filename=a.image_filename) }}" alt="{{ _('Analysis Image') }}" loading="lazy">
+      <div class="dashboard-card analysis-item" onclick="location.href='/analysis/{{ a.id }}'" data-task="{{ a.task }}"
+        role="button" tabindex="0" aria-label="View analysis: {{ a.task }}">
+        <img src="{{ url_for('uploaded_file', filename=a.image_filename) }}" alt="{{ _('Analysis Image') }}"
+          loading="lazy">
         <p>{{ a.task }} - {{ a.timestamp.strftime('%d %b %Y') if a.timestamp else _('Unknown') }}</p>
       </div>
       {% endfor %}
     </div>
     {% else %}
-    <p>{{ _('No analyses found yet. Start by uploading a new image.') }} 🌱</p>
+    <p>{{ _('No analyses found yet. Start by uploading a new image.') }}</p>
     {% endif %}
   </div>
 
+  <div id="chat-fab" class="chat-fab">
+    <button id="chat-fab-btn" class="fab-btn" aria-label="Open chat assistant">
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #fff;">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div id="chat-panel" class="chat-panel">
+    <div class="chat-header">
+      <button id="chat-menu-btn" class="chat-menu-btn">&#9776;</button>
+      <h3 id="chat-title">CropIQ Assistant</h3>
+      <button id="chat-close" class="chat-close">&times;</button>
+    </div>
+
+    <div id="chat-menu" class="chat-menu" style="display: none;">
+      <button id="new-chat-btn" class="menu-item">Start New Chat</button>
+      <div id="previous-chats">
+      </div>
+    </div>
+
+    <div id="chat-body" class="chat-body"></div>
+
+    <form id="chat-form" class="chat-input-form">
+      <input type="text" id="chat-input" placeholder="{{ _('Ask about this analysis…') }}" autocomplete="off" required>
+      <button type="submit" aria-label="Send message">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          style="color: #fff; margin-left: 2px;">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+  </div>
   <script>
     function toggleSidebar() {
       document.getElementById("sidebar").classList.toggle("open");
@@ -374,7 +455,7 @@
     // Search functionality
     const searchInput = document.getElementById('search-input');
     if (searchInput) {
-      searchInput.addEventListener('input', function() {
+      searchInput.addEventListener('input', function () {
         const query = this.value.toLowerCase();
         const analysisItems = document.querySelectorAll('.analysis-item');
 
@@ -389,7 +470,7 @@
       });
     }
 
-    // Keyboard navigation for dashboard cards
+    // Keyboard navigation
     document.querySelectorAll('.dashboard-card').forEach(card => {
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -415,15 +496,18 @@
         const data = await res.json();
         document.getElementById("farming-tip-box").innerHTML = data.tip;
       } catch (error) {
-        console.error("❌ Error fetching tip:", error);
+        console.error("Error fetching tip:", error);
       }
     }
 
-    // Call it on page load
-    fetchTip();
-
-    // Call it every 60 seconds
-    setInterval(fetchTip, 60000);
+    // Only fetch tip if the box exists
+    if (document.getElementById("farming-tip-box")) {
+      fetchTip();
+      setInterval(fetchTip, 60000); // Refreshes every 60 seconds
+    }
   </script>
+
+  <script src="{{ url_for('static', filename='js/chat_fab.js') }}" defer></script>
 </body>
+
 </html>
