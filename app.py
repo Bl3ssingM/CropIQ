@@ -385,40 +385,57 @@ def tts():
         return jsonify({'error': 'Internal server error'}), 500
     
     
+PASSWORD_REGEX = re.compile(
+    r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$'
+)
+
 @app.route("/register", methods=["POST"])
 def register():
-    data = request.get_json()
-    id_token = data.get("idToken")
-    name = data.get("name")
-    surname = data.get("surname")
-    email = data.get("email")
-    password = data.get("password")
-
-    if not id_token or not name or not surname or not email or not password:
-        return jsonify({'status': 'error', 'message': 'All fields are required.'}), 400
-
     try:
-        # Verify the token to ensure it's from Firebase
-        decoded_token = firebase_auth.verify_id_token(id_token)
-        uid = decoded_token['uid']
+        data = request.get_json()
+        id_token = data.get("idToken")
+        name = data.get("name", "").strip()
+        surname = data.get("surname", "").strip()
+        email = data.get("email", "").strip()
 
-        # Update user info in Firestore
-        db.collection("users").document(uid).set({
-            "name": f"{name} {surname}",
+        # Verify ID token
+        decoded = firebase_auth.verify_id_token(id_token)
+        uid = decoded["uid"]
+        email_verified = decoded.get("email_verified", False)
+
+        if not email_verified:
+          return jsonify({
+        'status': 'error',
+        'message': 'Your Google account email is not verified.'
+       }), 401
+
+
+        # Save user to Firestore
+        user_data = {
+            "uid": uid,
+            "name": name,
+            "surname": surname,
             "email": email,
-            "role": "Farmer",  # Default role
-            "created_at": firestore.SERVER_TIMESTAMP
-        }, merge=True)
+            "verified": decoded.get("email_verified", False),
+        }
+        db.collection("users").document(uid).set(user_data)
 
-        # Update session
+        # Save session
         session['user_uid'] = uid
         session['user_email'] = email
-        session['user_name'] = f"{name} {surname}"
+        session['user_name'] = name
 
-        return jsonify({'status': 'success', 'message': 'User registered successfully.'}), 200
+        # Return JSON with redirect URL
+        return jsonify({
+            "status": "success",
+            "message": "Account created successfully.",
+            "redirect": url_for("index")
+        }), 201
 
     except Exception as e:
-        return jsonify({'status': 'error', 'message': str(e)}), 400
+        import traceback
+        traceback.print_exc()
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 from flask import request, session, jsonify
 from firebase_admin import auth as firebase_auth
@@ -436,8 +453,15 @@ def firebase_login():
     try:
         # Verify token
         decoded_token = firebase_auth.verify_id_token(id_token)
-        uid = decoded_token['uid']      # <- Make sure you assign uid
+        uid = decoded_token['uid']
         email = decoded_token.get('email')
+        email_verified = decoded_token.get("email_verified", False)
+
+        if not email_verified:
+          return jsonify({
+           'status': 'error',
+           'message': 'Your Google account email is not verified.'
+    }), 401
 
         # Fetch from Firestore
         user_doc = db.collection("users").document(uid).get()
@@ -1015,6 +1039,10 @@ def delete_analysis(analysis_id):
 
 from flask_babel import _
 
+STRONG_PASSWORD_REGEX = re.compile(
+    r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$'
+)
+
 @app.route('/change-password', methods=['GET', 'POST'])
 def change_password():
     if 'user_uid' not in session:
@@ -1033,8 +1061,8 @@ def change_password():
             flash(_("New passwords do not match."), "error")
             return redirect(url_for('change_password'))
 
-        if len(new_password) < 6:
-            flash(_("New password must be at least 6 characters."), "error")
+        if not STRONG_PASSWORD_REGEX.match(new_password):
+            flash(_("Password must be at least 8 characters, include uppercase, lowercase, number & special character."), "error")
             return redirect(url_for('change_password'))
 
         try:
@@ -1048,7 +1076,6 @@ def change_password():
             return redirect(url_for('change_password'))
 
     return render_template('change-password.html')
-
 
 from flask_babel import _
 
