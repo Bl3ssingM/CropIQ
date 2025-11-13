@@ -8,21 +8,78 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='js/darkmode.js') }}" defer></script>
-  <style>
-    /* Custom CropIQ styles to match template */
-    .logo { @apply text-green-600 text-xl font-bold flex items-center; }
-    .nav-item { @apply text-purple-700 hover:text-green-600 dark:text-purple-300 dark:hover:text-green-400; }
-    .card { @apply bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 mb-4 border border-gray-200 dark:border-gray-700; }
-    .form-input { @apply w-full p-2 border-b-2 border-gray-300 dark:border-gray-600 focus:outline-none focus:border-green-500 dark:focus:border-green-400 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 bg-transparent; }
-    .select-input { @apply w-full p-2 border-b-2 border-gray-300 dark:border-gray-600 focus:outline-none focus:border-green-500 dark:focus:border-green-400 text-gray-900 dark:text-white bg-transparent appearance-none; }
-    .select-input option { @apply bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2; }
-    .btn { @apply px-8 py-3 rounded-lg font-semibold text-white transition-colors duration-200 transform hover:scale-105; }
-    .btn-success { @apply bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600; }
-    .btn-secondary { @apply bg-green-500 hover:bg-green-600 dark:bg-green-400 dark:hover:bg-green-500; }
-    .header { @apply bg-white dark:bg-gray-800 shadow p-4 flex justify-between items-center; }
-    .purple-header { @apply text-purple-700 dark:text-purple-300; }
-    .label-black { @apply text-black dark:text-gray-300 font-medium; }
-  </style>
+   <style>
+  /* Input styling with strong contrast for dark/light mode */
+  .form-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-bottom-width: 2px;
+    border-color: #d1d5db;          /* gray-300 */
+    background-color: #ffffff;       /* light mode background */
+    color: #111827;                  /* gray-900, dark text */
+    placeholder-color: #6b7280;      /* gray-500 */
+    border-radius: 0.375rem;         /* rounded-md */
+    outline: none;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .form-input:focus {
+    border-color: #22c55e;           /* green-500 */
+  }
+
+  /* Dark mode */
+  .dark .form-input {
+    background-color: #1f2937;       /* gray-800 */
+    color: #f9fafb;                  /* gray-50 (white) */
+    border-color: #4b5563;           /* gray-600 */
+  }
+
+  .dark .form-input:focus {
+    border-color: #22c55e;           /* green-500 */
+  }
+
+  .form-input::placeholder {
+    color: #6b7280;                  /* gray-500 */
+  }
+
+  .dark .form-input::placeholder {
+    color: #d1d5db;                  /* gray-300 */
+  }
+
+  #passwordHelp {
+    font-size: 0.875rem; /* text-sm */
+    margin-top: 0.25rem; /* mt-1 */
+    display: block;
+  }
+
+  .select-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-bottom-width: 2px;
+    border-color: #d1d5db;
+    background-color: #ffffff;
+    color: #111827;
+    border-radius: 0.375rem;
+    outline: none;
+    appearance: none;
+  }
+
+  .dark .select-input {
+    background-color: #1f2937;
+    color: #f9fafb;
+    border-color: #4b5563;
+  }
+
+  .select-input option {
+    background-color: #ffffff;
+    color: #111827;
+  }
+
+  .dark .select-input option {
+    background-color: #1f2937;
+    color: #f9fafb;
+  }
+</style>
 </head>
 <body class="bg-white font-sans min-h-screen">
 

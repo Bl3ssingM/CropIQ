@@ -7,260 +7,52 @@
   <title>CropIQ - Login / Signup</title>
 <style>
   * { box-sizing: border-box; }
-
-  html, body {
-    height: 100%;
-    margin: 0;
-    overflow: hidden;
-    font-family: 'Segoe UI', sans-serif;
+  html, body { height: 100%; margin: 0; font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); display:flex; justify-content:center; align-items:center; padding:20px; }
+  .auth-container { display:flex; width:100%; max-width:900px; min-height:500px; background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.15); overflow:hidden; }
+  .auth-left { flex:1; background: linear-gradient(135deg, #2b7a3b 0%, #4caf50 100%); display:flex; flex-direction:column; justify-content:center; align-items:center; padding:40px; color:white; position:relative; }
+  .auth-left::before { content:''; position:absolute; top:0; left:0; right:0; bottom:0; background: url("{{ url_for('static', filename='images/background.jpg') }}") no-repeat center center; background-size:cover; opacity:0.1; }
+  .auth-left h1 { font-size:2.5em; margin-bottom:20px; z-index:1; text-shadow:0 2px 4px rgba(0,0,0,0.3); }
+  .auth-left p { font-size:1.2em; text-align:center; z-index:1; opacity:0.9; }
+  .auth-right { flex:1; padding:40px; display:flex; flex-direction:column; justify-content:center; }
+  .auth-box { width:100%; text-align:center; }
+  .auth-box h2 { margin-bottom:30px; color:#2b7a3b; font-size:1.8em; font-weight:600; }
+  .input-group { position:relative; margin-bottom:20px; }
+  .auth-box input { width:100%; padding:15px 20px; border:2px solid #e1e5e9; border-radius:12px; font-size:1em; transition: all 0.3s ease; background:#fafbfc; }
+  .auth-box input:focus { outline:none; border-color:#2b7a3b; background:white; box-shadow:0 0 0 3px rgba(43,122,59,0.1); }
+  .auth-box input::placeholder { color:#9ca3af; }
+  .auth-box button { width:100%; padding:15px; font-size:1em; font-weight:600; border:none; border-radius:12px; cursor:pointer; margin-top:10px; position:relative; overflow:hidden; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(43, 122, 59, 0.3); }
+  .auth-box button.loading::after { content:''; position:absolute; width:20px; height:20px; border:3px solid #ffffff; border-top:3px solid transparent; border-radius:50%; animation:spin 1s linear infinite; top:50%; left:50%; transform:translate(-50%,-50%); }
+  .auth-box button.loading { color:transparent; cursor:wait; }
+  #google-login { 
+    background:white; color:#444; font-weight:500; display:flex; align-items:center; justify-content:center;
+    border-radius:12px; padding:12px 15px; margin-top:10px; border:1px solid #ddd; box-shadow:0 2px 5px rgba(0,0,0,0.15); position:relative; cursor:pointer; 
   }
-
-  body {
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .auth-container {
-    display: flex;
-    width: 100%;
-    max-width: 900px;
-    min-height: 500px;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(20px);
-    border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-    overflow: hidden;
-  }
-
-  .auth-left {
-    flex: 1;
-    background: linear-gradient(135deg, #2b7a3b 0%, #4caf50 100%);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 40px;
-    color: white;
-    position: relative;
-  }
-
-  .auth-left::before {
+  #google-login::before {
     content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: url("{{ url_for('static', filename='images/background.jpg') }}") no-repeat center center;
-    background-size: cover;
-    opacity: 0.1;
+    display: inline-block;
+    background: url('https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg') no-repeat center center;
+    background-size: contain;
+    width: 18px;
+    height: 18px;
+    margin-right: 10px;
   }
+  #google-login:hover { box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
 
-  .auth-left h1 {
-    font-size: 2.5em;
-    margin-bottom: 20px;
-    z-index: 1;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  }
-
-  .auth-left p {
-    font-size: 1.2em;
-    text-align: center;
-    z-index: 1;
-    opacity: 0.9;
-  }
-
-  .auth-right {
-    flex: 1;
-    padding: 40px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .auth-box {
-    width: 100%;
-    text-align: center;
-  }
-
-  .auth-box h2 {
-    margin-bottom: 30px;
-    color: #2b7a3b;
-    font-size: 1.8em;
-    font-weight: 600;
-  }
-
-  .input-group {
-    position: relative;
-    margin-bottom: 20px;
-  }
-
-  .auth-box input {
-    width: 100%;
-    padding: 15px 20px;
-    border: 2px solid #e1e5e9;
-    border-radius: 12px;
-    font-size: 1em;
-    transition: all 0.3s ease;
-    background: #fafbfc;
-  }
-
-  .auth-box input:focus {
-    outline: none;
-    border-color: #2b7a3b;
-    background: white;
-    box-shadow: 0 0 0 3px rgba(43, 122, 59, 0.1);
-  }
-
-  .auth-box input::placeholder {
-    color: #9ca3af;
-  }
-
-  .auth-box button {
-    width: 100%;
-    padding: 15px;
-    background: linear-gradient(135deg, #2b7a3b 0%, #4caf50 100%);
-    color: white;
-    font-size: 1em;
-    font-weight: 600;
-    border: none;
-    border-radius: 12px;
-    cursor: pointer;
-    margin-top: 10px;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(43, 122, 59, 0.3);
-  }
-
-  .auth-box button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(43, 122, 59, 0.4);
-  }
-
-  .auth-box button:active {
-    transform: translateY(0);
-  }
-
-  .auth-box button.loading::after {
-    content: '';
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    border: 3px solid #ffffff;
-    border-top: 3px solid transparent;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .auth-box button.loading {
-    color: transparent;
-    cursor: wait;
-  }
-
-  @keyframes spin {
-    0% { transform: translate(-50%, -50%) rotate(0deg); }
-    100% { transform: translate(-50%, -50%) rotate(360deg); }
-  }
-
-  .toggle-section {
-    margin-top: 25px;
-    font-size: 0.95em;
-    color: #6b7280;
-  }
-
-  .toggle-section span {
-    color: #2b7a3b;
-    cursor: pointer;
-    font-weight: 600;
-    transition: color 0.3s ease;
-  }
-
-  .toggle-section span:hover {
-    color: #4caf50;
-  }
-
-  #message {
-    margin-top: 15px;
-    min-height: 20px;
-    font-weight: 500;
-    transition: all 0.3s ease;
-  }
-
-  .success-message {
-    color: #059669;
-    background: rgba(16, 185, 129, 0.1);
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(16, 185, 129, 0.2);
-  }
-
-  .error-message {
-    color: #dc2626;
-    background: rgba(220, 38, 38, 0.1);
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(220, 38, 38, 0.2);
-  }
-
-  @media screen and (max-width: 768px) {
-    .auth-container {
-      flex-direction: column;
-      max-width: 400px;
-      min-height: auto;
-    }
-
-    .auth-left {
-      padding: 30px 20px;
-    }
-
-    .auth-left h1 {
-      font-size: 2em;
-    }
-
-    .auth-left p {
-      font-size: 1em;
-    }
-
-    .auth-right {
-      padding: 30px 20px;
-    }
-
-    .auth-box h2 {
-      font-size: 1.5em;
-    }
-  }
-
-  @media screen and (max-width: 480px) {
-    .auth-container {
-      margin: 10px;
-      border-radius: 15px;
-    }
-
-    .auth-left {
-      padding: 25px 15px;
-    }
-
-    .auth-left h1 {
-      font-size: 1.8em;
-    }
-
-    .auth-right {
-      padding: 25px 15px;
-    }
-  }
+  #message { margin-top:15px; min-height:20px; font-weight:500; transition:all 0.3s ease; }
+  .success-message { color:#059669; background: rgba(16,185,129,0.1); padding:10px; border-radius:8px; border:1px solid rgba(16,185,129,0.2); }
+  .error-message { color:#dc2626; background: rgba(220,38,38,0.1); padding:10px; border-radius:8px; border:1px solid rgba(220,38,38,0.2); }
+  .toggle-section { margin-top:25px; font-size:0.95em; color:#6b7280; }
+  .toggle-section span { color:#2b7a3b; cursor:pointer; font-weight:600; transition: color 0.3s ease; }
+  .toggle-section span:hover { color:#4caf50; }
+  #forgot-password { margin-top:10px; display:block; color:#2b7a3b; cursor:pointer; font-weight:600; }
+  @keyframes spin { 0% { transform: translate(-50%, -50%) rotate(0deg); } 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+  @media screen and (max-width: 768px) { .auth-container { flex-direction:column; max-width:400px; min-height:auto; } .auth-left, .auth-right { padding:30px 20px; } .auth-left h1 { font-size:2em; } .auth-left p { font-size:1em; } .auth-box h2 { font-size:1.5em; } }
+  @media screen and (max-width: 480px) { .auth-container { margin:10px; border-radius:15px; } .auth-left { padding:25px 15px; } .auth-left h1 { font-size:1.8em; } .auth-right { padding:25px 15px; } }
 </style>
 
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
-
 <script>
   const firebaseConfig = {
     apiKey: "AIzaSyCApcHrkO2FXVBb_SXrsh7sKLCBFR70QuM",
@@ -271,170 +63,187 @@
     appId: "1:618083322191:web:601aa48bddd75f82cbdd3a",
     measurementId: "G-RN374PPFTJ"
   };
-
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
 </script>
 </head>
 <body>
-  <div class="auth-container">
-    <div class="auth-left">
-      <h1>Welcome to CropIQ</h1>
-      <p>Your intelligent farming companion for pest detection, soil analysis, and crop management.</p>
-    </div>
-    <div class="auth-right">
-      <div class="auth-box">
-        <h2 id="form-title">Login to CropIQ</h2>
+<div class="auth-container">
+  <div class="auth-left">
+    <h1>Welcome to CropIQ</h1>
+    <p>Your intelligent farming companion for pest detection, soil analysis, and crop management.</p>
+  </div>
+  <div class="auth-right">
+    <div class="auth-box">
+      <h2 id="form-title">Login to CropIQ</h2>
 
-        <div class="input-group" id="name-group" style="display:none">
-          <input type="text" id="name" placeholder="First Name" />
-        </div>
-        <div class="input-group" id="surname-group" style="display:none">
-          <input type="text" id="surname" placeholder="Surname" />
-        </div>
-        <div class="input-group">
-          <input type="email" id="email" placeholder="Email" />
-        </div>
-        <div class="input-group">
-          <input type="password" id="password" placeholder="Password" />
-        </div>
-        <div class="input-group" id="confirm-group" style="display:none">
-          <input type="password" id="confirm-password" placeholder="Confirm Password" />
-        </div>
+      <div class="input-group" id="name-group" style="display:none">
+        <input type="text" id="name" placeholder="First Name" />
+      </div>
+      <div class="input-group" id="surname-group" style="display:none">
+        <input type="text" id="surname" placeholder="Surname" />
+      </div>
+      <div class="input-group">
+        <input type="email" id="email" placeholder="Email" />
+      </div>
+      <div class="input-group">
+        <input type="password" id="password" placeholder="Password" />
+        <small id="passwordHelp" style="color: gray; font-size: 0.85rem;"></small>
+      </div>
+      <div class="input-group" id="confirm-group" style="display:none">
+        <input type="password" id="confirm-password" placeholder="Confirm Password" />
+      </div>
 
-        <button onclick="handleAuth()">Login</button>
+      <button id="main-auth-btn">Login</button>
+      <button id="google-login"><span id="google-text">Login with Google</span></button>
+      <span id="forgot-password">Forgot Password?</span>
 
-        <div id="message" style="margin-top: 1px;"></div>
-
-        <div class="toggle-section">
-          <span id="toggleText">Don't have an account? Sign up</span>
-        </div>
+      <div id="message"></div>
+      <div class="toggle-section">
+        <span id="toggleText">Don't have an account? Sign up</span>
       </div>
     </div>
   </div>
+</div>
 
 <script>
-  // Start in login by default
-    let isLogin = true;
-  
-    // Check if Flask wants signup first
-    // Render a JS boolean directly to avoid breaking the JS parser with templating tags
-    isLogin = "{{ 'false' if default_signup else 'true' }}";
-    isLogin = (isLogin === 'true');
+let isLogin = "{{ 'false' if default_signup else 'true' }}" === "true";
 
-    // Immediately set the form display correctly on page load
-    document.addEventListener("DOMContentLoaded", () => {
-    if (!isLogin) {
-      document.getElementById("form-title").textContent = "Create Your CropIQ Account";
-      document.querySelector(".auth-box button").textContent = "Sign Up";
-      document.getElementById("toggleText").textContent = "Already have an account? Login";
-      document.getElementById("name-group").style.display = "block";
-      document.getElementById("surname-group").style.display = "block";
-      document.getElementById("confirm-group").style.display = "block";
+const mainButton = document.getElementById("main-auth-btn");
+const googleButton = document.getElementById("google-login");
+const forgotPassword = document.getElementById("forgot-password");
+const message = document.getElementById("message");
+const provider = new firebase.auth.GoogleAuthProvider();
+
+function showMessage(text, type="") {
+  message.textContent = text;
+  message.className = type ? type + "-message" : "";
+}
+
+function updateFormUI() {
+  document.getElementById("form-title").textContent = isLogin ? "Login to CropIQ" : "Create Your CropIQ Account";
+  mainButton.textContent = isLogin ? "Login" : "Sign Up";
+  googleButton.querySelector('#google-text').textContent = isLogin ? "Login with Google" : "Sign up with Google";
+  document.getElementById("toggleText").textContent = isLogin ? "Don't have an account? Sign up" : "Already have an account? Login";
+  document.getElementById("name-group").style.display = isLogin ? "none" : "block";
+  document.getElementById("surname-group").style.display = isLogin ? "none" : "block";
+  document.getElementById("confirm-group").style.display = isLogin ? "none" : "block";
+  forgotPassword.style.display = isLogin ? "block" : "none"; // hide forgot password on signup
+  showMessage("");
+}
+
+updateFormUI();
+
+// Password strength checker (only on signup)
+const passwordInput = document.getElementById("password");
+const passwordHelp = document.getElementById("passwordHelp");
+const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+passwordInput.addEventListener("input", () => {
+  if (!isLogin) {
+    const value = passwordInput.value;
+    if (!value) { passwordHelp.textContent = ""; return; }
+    if (strongPasswordRegex.test(value)) { 
+      passwordHelp.textContent="Strong password ✅"; passwordHelp.style.color="green"; 
+    } else { 
+      passwordHelp.textContent="Include uppercase, lowercase, number & special char (min 8 chars)"; 
+      passwordHelp.style.color="red"; 
     }
-  });
+  } else {
+    passwordHelp.textContent = "";
+  }
+});
 
-  function handleAuth() {
-    const button = document.querySelector(".auth-box button");
-    const name = document.getElementById("name").value.trim();
-    const surname = document.getElementById("surname").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value.trim();
-    const confirmPassword = document.getElementById("confirm-password").value.trim();
-    const message = document.getElementById("message");
+// Toggle login/signup
+document.getElementById("toggleText").addEventListener("click", () => { isLogin = !isLogin; updateFormUI(); });
 
-    if (!email || !password || (!isLogin && (!name || !surname || !confirmPassword))) {
-      message.className = 'error-message';
-      message.textContent = "⚠️ Please fill in all required fields.";
-      return;
-    }
+// Email/password auth
+mainButton.addEventListener("click", async () => {
+  const name = document.getElementById("name").value.trim();
+  const surname = document.getElementById("surname").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const confirmPassword = document.getElementById("confirm-password").value.trim();
 
-    if (!isLogin && password !== confirmPassword) {
-      message.className = 'error-message';
-      message.textContent = "⚠️ Passwords do not match.";
-      return;
-    }
+  showMessage(""); mainButton.disabled=true; mainButton.classList.add("loading");
 
-    // Add loading state
-    button.classList.add("loading");
-
-    if (isLogin) {
-      auth.signInWithEmailAndPassword(email, password)
-        .then(userCredential => userCredential.user.getIdToken())
-        .then(idToken => fetch("/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ idToken })
-        }))
-        .then(res => {
-          if (res.ok) {
-            message.className = 'success-message';
-            message.textContent = "🎉 Welcome back! Logging you in...";
-            setTimeout(() => window.location.href = "/index", 1200);
-          } else { throw new Error("Session creation failed."); }
-        })
-        .catch(err => {
-          message.className = 'error-message';
-          if (err.code === 'auth/user-not-found') message.textContent = "⚠️ No account found. Please sign up first.";
-          else if (err.code === 'auth/wrong-password') message.textContent = "⚠️ Incorrect password.";
-          else if (err.code === 'auth/invalid-email') message.textContent = "⚠️ Invalid email.";
-          else message.textContent = "❌ " + err.message;
-        })
-        .finally(() => {
-          // Remove loading state
-          button.classList.remove("loading");
-        });
-    } else {
-      auth.createUserWithEmailAndPassword(email, password)
-        .then(userCredential => userCredential.user.getIdToken())
-        .then(idToken => fetch("/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ idToken, name, surname, email, password })
-        }))
-        .then(res => {
-          if (res.ok) {
-            message.className = 'success-message';
-            message.textContent = "🎉 Account created! Logging you in...";
-            setTimeout(() => window.location.href = "/index", 1200);
-          } else { throw new Error("Session creation failed."); }
-        })
-        .catch(err => {
-          message.className = 'error-message';
-          if (err.code === 'auth/email-already-in-use') message.textContent = "⚠️ Email already registered.";
-          else if (err.code === 'auth/weak-password') message.textContent = "⚠️ Password must be at least 6 characters.";
-          else if (err.code === 'auth/invalid-email') message.textContent = "⚠️ Invalid email.";
-          else message.textContent = "❌ " + err.message;
-        })
-        .finally(() => {
-          // Remove loading state
-          button.classList.remove("loading");
-        });
-    }
+  if (!email || !password || (!isLogin && (!name || !surname || !confirmPassword))) {
+    showMessage("⚠️ Please fill in all required fields.", "error"); 
+    mainButton.disabled=false; mainButton.classList.remove("loading"); 
+    return;
+  }
+  if (!isLogin && !strongPasswordRegex.test(password)) { 
+    showMessage("⚠️ Password too weak.", "error"); 
+    mainButton.disabled=false; mainButton.classList.remove("loading"); 
+    return; 
+  }
+  if (!isLogin && password !== confirmPassword) { 
+    showMessage("⚠️ Passwords do not match.", "error"); 
+    mainButton.disabled=false; mainButton.classList.remove("loading"); 
+    return; 
   }
 
-  document.getElementById("toggleText").addEventListener("click", () => {
-    isLogin = !isLogin;
+  try {
+    let userCredential;
+    if (isLogin) userCredential = await auth.signInWithEmailAndPassword(email,password);
+    else userCredential = await auth.createUserWithEmailAndPassword(email,password);
 
-    document.getElementById("form-title").textContent = isLogin
-      ? "Login to CropIQ"
-      : "Create Your CropIQ Account";
+    const idToken = await userCredential.user.getIdToken();
+    const res = await fetch(isLogin?"/login":"/register", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({idToken,name,surname,email,password})
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.message || "Authentication failed.");
 
-    document.querySelector(".auth-box button").textContent = isLogin
-      ? "Login"
-      : "Sign Up";
+    showMessage(isLogin?"🎉 Welcome back! Logging in...":"🎉 Account created! Redirecting...","success");
+    setTimeout(()=>window.location.href=data.redirect||"/index",1200);
 
-    document.getElementById("toggleText").textContent = isLogin
-      ? "Don't have an account? Sign up"
-      : "Already have an account? Login";
+  } catch(err){
+    let msg = err.message||"An error occurred";
+    if(err.code==="auth/user-not-found") msg="⚠️ No account found. Please sign up first.";
+    if(err.code==="auth/wrong-password") msg="⚠️ Incorrect password.";
+    if(err.code==="auth/email-already-in-use") msg="⚠️ Email already registered.";
+    if(err.code==="auth/weak-password") msg="⚠️ Password must be at least 8 characters.";
+    if(err.code==="auth/invalid-email") msg="⚠️ Invalid email.";
+    showMessage("❌ "+msg,"error");
+  } finally { mainButton.disabled=false; mainButton.classList.remove("loading"); }
+});
 
-    document.getElementById("name-group").style.display = isLogin ? "none" : "block";
-    document.getElementById("surname-group").style.display = isLogin ? "none" : "block";
-    document.getElementById("confirm-group").style.display = isLogin ? "none" : "block";
+// Google auth
+googleButton.addEventListener("click", async () => {
+  showMessage(""); googleButton.disabled=true; googleButton.querySelector('#google-text').textContent=isLogin?"Signing in...":"Signing up...";
+  try {
+    const result = await auth.signInWithPopup(provider);
+    const idToken = await result.user.getIdToken();
+    const res = await fetch(isLogin?"/login":"/register", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({idToken})
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.message||"Google auth failed.");
+    showMessage("🎉 Logged in with Google! Redirecting...","success");
+    setTimeout(()=>window.location.href=data.redirect||"/index",1200);
+  } catch(err){
+    showMessage("❌ "+err.message,"error");
+  } finally {
+    googleButton.disabled=false; googleButton.querySelector('#google-text').textContent=isLogin?"Login with Google":"Sign up with Google";
+  }
+});
 
-    document.getElementById("message").textContent = "";
-    document.getElementById("message").className = "";
-  });
+// Forgot password
+forgotPassword.addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  if (!email) { showMessage("⚠️ Please enter your email first.", "error"); return; }
+
+  try {
+    await auth.sendPasswordResetEmail(email);
+    showMessage(`✅ Password reset email sent to ${email}. Check your inbox.`, "success");
+  } catch (err) {
+    let msg = err.message || "Failed to send password reset email.";
+    if (err.code === "auth/user-not-found") msg = "⚠️ No account found with this email.";
+    if (err.code === "auth/invalid-email") msg = "⚠️ Invalid email address.";
+    showMessage("❌ " + msg, "error");
+  }
+});
 </script>
 </body>
 </html>
