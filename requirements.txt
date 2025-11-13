@@ -1,0 +1,6 @@
+Flask
+Flask-Babel
+python-dotenv
+firebase-admin
+requests
+markdown
