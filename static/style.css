@@ -1648,12 +1648,14 @@ body.dark .video-meta {
   color: #2b7a3b;
   font-size: 1.2em;
   font-weight: 600;
+  text-align: left;
 }
 
 .action-content p {
   margin: 0;
   color: #666;
   font-size: 1em;
+  text-align: left;
 }
 
 .action-arrow {

@@ -170,32 +170,7 @@
       </nav>
     </div>
 
-    <!-- Sticky Search Bar -->
-    <div class="video-search-container">
-      <form method="GET" action="/training/videos" class="search-bar">
-        <input 
-          type="text" 
-          name="q" 
-          placeholder="{{ _('Search for videos by title, topic, or keywords...') }}" 
-          value="{{ request.args.get('q', '') }}"
-          aria-label="{{ _('Search videos') }}"
-        >
-        <select name="category" aria-label="{{ _('Filter by category') }}">
-          <option value="">{{ _('All Categories') }}</option>
-          <option value="pest" {% if request.args.get('category') == 'pest' %}selected{% endif %}>{{ _('Pest & Disease') }}</option>
-          <option value="weed" {% if request.args.get('category') == 'weed' %}selected{% endif %}>{{ _('Weed Management') }}</option>
-          <option value="soil" {% if request.args.get('category') == 'soil' %}selected{% endif %}>{{ _('Soil Monitoring') }}</option>
-          <option value="sustainable" {% if request.args.get('category') == 'sustainable' %}selected{% endif %}>{{ _('Sustainable Practices') }}</option>
-        </select>
-        <button type="submit">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          {{ _('Search') }}
-        </button>
-      </form>
-    </div>
+    <!-- Search bar removed as requested -->
 
 
 <style>

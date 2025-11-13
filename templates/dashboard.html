@@ -29,6 +29,9 @@
       padding: 2rem;
       max-width: 1200px;
       margin: 0 auto;
+      box-sizing: border-box;
+      position: relative;
+      overflow-x: hidden; /* prevent horizontal overflow from transformed cards */
     }
 
     .welcome {
@@ -78,6 +81,7 @@
       background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(10px);
       transition: all 0.3s ease;
+      box-sizing: border-box; /* ensure padding doesn't increase width beyond container */
     }
 
     .search-input:focus {
@@ -144,6 +148,9 @@
       border-radius: 8px;
       max-height: 150px;
       object-fit: cover;
+    }
+    .recent-analyses {
+      overflow: hidden; /* keep grid inside the container */
     }
 
     .notification-box {
@@ -350,7 +357,7 @@
       <div class="dashboard-card" onclick="location.href='/index'" role="button" tabindex="0"
         aria-label="Upload new image">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
-          style="margin-bottom: 8px;">
+          style="margin-right: 8px; display: inline-block; vertical-align: middle;">
           <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"
             fill="currentColor" />
         </svg>
@@ -359,7 +366,7 @@
       <div class="dashboard-card" onclick="location.href='/training'" role="button" tabindex="0"
         aria-label="Access training hub">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
-          style="margin-bottom: 8px;">
+          style="margin-right: 8px; display: inline-block; vertical-align: middle;">
           <path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z"
             fill="currentColor" />
         </svg>
@@ -368,7 +375,7 @@
       <div class="dashboard-card" onclick="location.href='/history'" role="button" tabindex="0"
         aria-label="View all time results">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
-          style="margin-bottom: 8px;">
+          style="margin-right: 8px; display: inline-block; vertical-align: middle;">
           <path d="M3,6V8H21V6H3M3,10V12H21V10H3M3,14V16H21V14H3M20,18H16V20H20V18Z" fill="currentColor" />
         </svg>
         {{ _('All Time Results') }}
@@ -388,7 +395,7 @@
     {% if analyses %}
     <div class="recent-analyses" id="analyses-grid">
       {% for a in analyses %}
-      <div class="dashboard-card analysis-item" onclick="location.href='/analysis/{{ a.id }}'" data-task="{{ a.task }}"
+      <div class="dashboard-card analysis-item" onclick="location.href='/analysis/{{ a.id }}'" data-task="{{ a.task }}" data-result="{{ a.result|striptags|e }}"
         role="button" tabindex="0" aria-label="View analysis: {{ a.task }}">
         <img src="{{ url_for('uploaded_file', filename=a.image_filename) }}" alt="{{ _('Analysis Image') }}"
           loading="lazy">
@@ -452,16 +459,24 @@
       link.addEventListener('click', closeSidebar);
     });
 
-    // Search functionality
+    // Search functionality: filter analyses by task or analysis text
     const searchInput = document.getElementById('search-input');
     if (searchInput) {
       searchInput.addEventListener('input', function () {
-        const query = this.value.toLowerCase();
+        const query = this.value.trim().toLowerCase();
         const analysisItems = document.querySelectorAll('.analysis-item');
 
         analysisItems.forEach(item => {
-          const task = item.getAttribute('data-task').toLowerCase();
-          if (task.includes(query)) {
+          const task = (item.getAttribute('data-task') || '').toLowerCase();
+          const resultText = (item.getAttribute('data-result') || '').toLowerCase();
+
+          // If query is empty, show all
+          if (!query) {
+            item.style.display = 'block';
+            return;
+          }
+
+          if (task.includes(query) || resultText.includes(query)) {
             item.style.display = 'block';
           } else {
             item.style.display = 'none';

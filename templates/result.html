@@ -70,9 +70,10 @@
       border-radius: 8px;
       max-width: 100%;
       word-wrap: break-word;
+      text-align: left;
     }
     .user-msg { background: #e0f0ff; color: #003366; font-weight: bold; align-self: flex-end; }
-    .bot-msg { background: #eafaea; color: #006400; white-space: pre-wrap; align-self: flex-start; }
+    .bot-msg { background: #eafaea; color: #006400; word-wrap: break-word; align-self: flex-start; }
     html.dark .chat-bubble.user-msg { background: #1e3555; color: #aad4ff; }
     html.dark .chat-bubble.bot-msg { background: #2f4f2f; color: #c8f5c8; }
     html.dark #chat-box { background: #1e1e1e; border-color: #444; }
@@ -180,7 +181,6 @@
       <div class="chat-input-row">
         <input type="text" id="user-input" placeholder="{{ _('Ask a question...') }}"/>
         <button onclick="sendMessage()">{{ _('Send') }}</button>
-        <button id="micBtn">🎤 {{ _('Speak') }}</button>
       </div>
     </div>
   </div>
@@ -313,14 +313,9 @@ async function sendMessage() {
     botBubble.innerHTML = `
       <div><strong>🤖 {{ _('Bot') }}:</strong></div>
       <div class="bot-text">${data.answer}</div>
-      <button class="speak-btn">🔊 {{ _('Speak') }}</button>
-      <button class="stop-btn">⏹️ {{ _('Stop') }}</button>
     `;
     chatBox.appendChild(botBubble);
     chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
-
-    botBubble.querySelector(".speak-btn").addEventListener("click", () => playBotTTS(botBubble));
-    botBubble.querySelector(".stop-btn").addEventListener("click", stopBotTTS);
 
   } catch {
     typingBubble.remove();
@@ -331,37 +326,7 @@ async function sendMessage() {
   }
 }
 
-    // ===================== VOICE TO TEXT =====================
-    const micBtn = document.getElementById("micBtn");
-    const userInput = document.getElementById("user-input");
-    const appLang = "{{ get_locale() }}";
-    const langMap = { en: "en-US", af: "af-ZA", zu: "zu-ZA" };
 
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const recognition = new SR();
-      recognition.lang = langMap[appLang] || "en-US";
-      recognition.interimResults = false;
-
-      micBtn.addEventListener("click", () => {
-        try {
-          recognition.start();
-          micBtn.textContent = "🎙️ {{ _('Listening...') }}";
-          micBtn.disabled = true;
-        } catch (err) {
-          alert("Microphone not available.");
-        }
-      });
-
-      recognition.onresult = e => userInput.value = e.results[0][0].transcript;
-      recognition.onerror = e => alert("Voice error: " + e.error);
-      recognition.onend = () => {
-        micBtn.textContent = "🎤 {{ _('Speak') }}";
-        micBtn.disabled = false;
-      };
-    } else {
-      micBtn.style.display = "none";
-    }
   </script>
 </body>
 </html>

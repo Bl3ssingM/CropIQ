@@ -506,6 +506,12 @@ def tutorials():
     if "user_email" not in session:
         return redirect(url_for("home"))
     return render_template("tutorials.html")
+@app.route("/training/tutorials")
+def training_tutorials():
+    # Keep this route for compatibility with links from the Training page
+    if "user_email" not in session:
+        return redirect(url_for("home"))
+    return render_template("tutorials.html")
 
 import math
 # ---------------------------
